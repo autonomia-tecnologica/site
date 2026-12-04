@@ -60,6 +60,7 @@ WATER_DIR = "src/assets/water"
 LOGO_SUFFIXES = (".svg", ".png")
 WIKI_LINK_RE = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 MANIFESTO_PAGE = "manifesto"
+MANIFESTO_FILE = "MANIFESTO.md"
 # Short links of the text, [text](kind:id). Each kind is the route kind of the page it points to.
 # grafo:<id> points to the entry of a node in the knowledge graph page.
 CONTENT_LINK_KINDS = {"artigo": "article", "pagina": "page", "grafo": "graph"}
@@ -952,6 +953,17 @@ def build_site(
                 for key in PAGES
             ],
         })
+    # MANIFESTO.md at the site root: the manifesto points as the human wrote them in i18n, numbered,
+    # with no text of ours added, so a model finds the manifesto at one fixed address.
+    points = lookup_list(root_strings, "pages.manifesto.points", root_locale)
+    texts[MANIFESTO_FILE] = "# " + lookup(root_strings, "pages.manifesto.title", root_locale) + "\n\n" + "".join(
+        f"{number}) {point}\n\n" for number, point in enumerate(points, 1)
+    )
+    llms_sections[-1]["entries"].insert(0, {
+        "title": lookup(root_strings, "seo.llms.manifesto_md", root_locale),
+        "href": absolute("/" + MANIFESTO_FILE),
+        "summary": lookup(root_strings, "seo.llms.manifesto_md_summary", root_locale),
+    })
     texts["llms.txt"] = env.get_template("llms.txt").render(
         site_name=root_name,
         description=lookup(root_strings, "site.description", root_locale),
