@@ -20,9 +20,10 @@ STYLESHEETS = (
     "site-footer.css",
 )
 
-# Scripts of src/scripts/, copied to /scripts/. water.js is linked by every page (base.html) and by the hidden screensaver page; the others only by the page that uses them.
+# Scripts of src/scripts/, copied to /scripts/. vortex.js is linked by the cover pages (Home and About)
+# and by the hidden screensaver page; the others only by the page that uses them.
 SCRIPTS = (
-    "water.js",
+    "vortex.js",
     "router.js",
     "graph.js",
     "screensaver.js",
@@ -36,7 +37,14 @@ STANDALONE_STYLESHEETS = (
 # Pages of the site, in navigation order (Articles sits between them, see nav_items in site.py).
 # Each page is templates/pages/<key>.html; its text is in i18n/<locale>.json under pages.<key>,
 # and its URL segment under url.pages.<key>. The home page is templates/index.html.
-PAGES = ("manifesto", "projects", "about")
+# The Projects page lists the projects that are ready to be shown. Today it shows only the Redemoinho,
+# whose repository is still private: the card has no link. Set PROJECTS_PAGE_ENABLED to False to hide
+# the page from the build, the navigation, llms.txt and the sitemap.
+PROJECTS_PAGE_ENABLED = True
+PAGES = tuple(
+    key for key in ("manifesto", "projects", "about")
+    if key != "projects" or PROJECTS_PAGE_ENABLED
+)
 
 # Profile of the person who made the logo and visual identity, linked from the footer credits.
 IDENTITY_AUTHOR_URL = "https://www.instagram.com/teeuscorreia/"
@@ -62,10 +70,11 @@ PERSON_SAME_AS = list(PERSON_PROFILES.values())
 # The photo of the About page. It lives outside the repository, in the folder named by SITE_PRIVATE_DIR.
 PHOTO_FILE_NAME = "busto-C.png"
 
-# Public repositories of the GitHub organization, shown on the Projects page. Every public repository of the
-# organization must be listed here. Texts are in i18n/<locale>.json under pages.projects.items.<name>; the
-# image is content/projects/<name>.png.
+# Projects shown on the Projects page, in order. Every public repository of the organization must be
+# listed here. Texts are in i18n/<locale>.json under pages.projects.items.<name>; the image is
+# content/projects/<name>.png. A project whose repository is not public yet goes in PROJECTS_PRIVATE:
+# its card is shown without a link.
 PROJECTS_ORG_URL = "https://github.com/autonomia-tecnologica"
-PROJECTS = ("ambiente-de-trabalho", "ai-tmux-workspace", "at")
+PROJECTS = ("redemoinho",)
+PROJECTS_PRIVATE = ("redemoinho",)
 PROJECTS_DIR = "content/projects"
-PROJECTS_PHILOSOPHY = "ambiente-de-trabalho"

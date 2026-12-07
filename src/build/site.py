@@ -36,7 +36,7 @@ from .config import (
     PHOTO_FILE_NAME,
     PROJECTS,
     PROJECTS_ORG_URL,
-    PROJECTS_PHILOSOPHY,
+    PROJECTS_PRIVATE,
     SCRIPTS,
     STANDALONE_STYLESHEETS,
     STYLESHEETS,
@@ -56,7 +56,6 @@ STYLES_DIR = "src/styles"
 SCRIPTS_DIR = "src/scripts"
 FONTS_DIR = "src/assets/fonts"
 LOGO_DIR = "src/assets/logo"
-WATER_DIR = "src/assets/water"
 LOGO_SUFFIXES = (".svg", ".png")
 WIKI_LINK_RE = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 MANIFESTO_PAGE = "manifesto"
@@ -460,15 +459,14 @@ IMAGE_DIR = "assets/projects"
 def project_items(strings: dict, locale: str, images: dict[str, Path]) -> list[dict]:
     """The projects of the Projects page, in the order of PROJECTS."""
     return [{
-        "name": name,
-        "href": f"{PROJECTS_ORG_URL}/{name}",
+        "name": lookup(strings, f"pages.projects.items.{name}.name", locale),
+        "href": None if name in PROJECTS_PRIVATE else f"{PROJECTS_ORG_URL}/{name}",
         "description": lookup(strings, f"pages.projects.items.{name}.description", locale),
         "image": (
             {"href": f"/{IMAGE_DIR}/{name}.png",
              "alt": lookup(strings, f"pages.projects.items.{name}.image_alt", locale)}
             if name in images else None
         ),
-        "is_philosophy": name == PROJECTS_PHILOSOPHY,
     } for name in PROJECTS]
 
 
@@ -867,8 +865,7 @@ def build_site(
                 extra["points"] = lookup_list(strings, "pages.manifesto.points", locale)
             elif key == PROJECTS_PAGE:
                 extra["projects"] = project_items(strings, locale, images or {})
-                extra["philosophy_name"] = PROJECTS_PHILOSOPHY
-                extra["philosophy_href"] = f"{PROJECTS_ORG_URL}/{PROJECTS_PHILOSOPHY}"
+                extra["manifesto_href"] = routes.get(("page", locale, MANIFESTO_PAGE))
             elif key == ABOUT_PAGE:
                 extra["people"] = about_people(strings, locale, photo)
             render(
@@ -999,10 +996,6 @@ def build_site(
     for source in sorted((root / LOGO_DIR).iterdir()):
         if source.suffix in LOGO_SUFFIXES:
             copies[f"assets/logo/{source.name}"] = source
-    # The static frames of the water background, one per scheme (the fallback of the animated one).
-    for source in sorted((root / WATER_DIR).iterdir()):
-        if source.is_file():
-            copies[f"assets/water/{source.name}"] = source
     for name, source in (images or {}).items():
         copies[f"{IMAGE_DIR}/{name}.png"] = source
     if photo is not None:

@@ -8,7 +8,7 @@
  *     forced dark with data-theme="dark" on :root.
  *   - data-theme="light" on :root forces light, whatever the system says.
  *
- * The light scheme is a PROPOSAL, waiting for Rafael's approval (see DESIGN.md).
+ * The palette is flat: one purple for the mark and the controls, no gradient or glow.
  *
  * Rationale for each rule: see DESIGN.md.
  */
@@ -35,78 +35,78 @@
   --font-text: "Nunito Sans", system-ui, sans-serif;
   --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Motion. One duration for the page transition: the content crossfade and the water fade start
-     together and last the same. The router and water.js read this token, so the two can never
+  /* Motion. One duration for the page transition: the content crossfade and the vortex fade start
+     together and last the same. The router and vortex.js read this token, so the two can never
      drift apart. The header has no background of its own. */
   --duration-page: 0.25s;
 
-  /* Dark scheme (default and reference). */
+  /* Dark scheme (default and reference). Flat surfaces: no gradient, no glow and no shadow. */
   color-scheme: dark;
-  --color-bg: #1f1233;
-  --color-bg-glow: #2f1656;
-  --color-surface: #2b1a4a;
+  --color-bg: #14101f;
+  --color-surface: #1f1730;
+  --color-surface-elevated: #2a1b45;
   --color-surface-brand: #4c1d95;
   --color-text: #ffffff;
-  --color-text-muted: #9ca3af;
-  --color-accent: #7b39ec;
+  --color-text-muted: #b9b4c7;
+  --color-accent: #7c3aed;
   --color-on-accent: #ffffff;
   --color-on-brand: #ffffff;
-  --color-accent-text: #a476ff;
-  --color-link: #a476ff;
-  --color-link-hover: #bb9aff;
-  --color-border: #3b2960;
-  --color-border-strong: #9ca3af;
-  --color-focus: #a476ff;
+  --color-accent-text: #a78bfa;
+  --color-link: #a78bfa;
+  --color-link-hover: #c4b5fd;
+  --color-border: #3a2a55;
+  --color-border-strong: #b9b4c7;
+  --color-focus: #a78bfa;
   --color-dep-strong: #d2bbff;
   --color-dep-weak: #816daa;
   /* Pill button: one solid fill, no gradient, no shadow. Its text is --color-on-accent. */
-  --color-button: #7b39ec;
+  --color-button: #7c3aed;
 }
 
-/* Light scheme (PROPOSAL, not approved yet), when the system asks for it and the visitor did not force dark. */
+/* Light scheme, when the system asks for it and the visitor did not force dark. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --color-bg: #f6f1ff;
-    --color-bg-glow: #ebe0ff;
-    --color-surface: #ffffff;
+    --color-bg: #f7f3ff;
+    --color-surface: #f3edff;
+    --color-surface-elevated: #ffffff;
     --color-surface-brand: #4c1d95;
     --color-text: #1a1a1a;
-    --color-text-muted: #5f6672;
-    --color-accent: #7b39ec;
+    --color-text-muted: #5f5a6b;
+    --color-accent: #7c3aed;
     --color-on-accent: #ffffff;
     --color-on-brand: #ffffff;
-    --color-accent-text: #7b39ec;
-    --color-link: #7b39ec;
+    --color-accent-text: #7c3aed;
+    --color-link: #7c3aed;
     --color-link-hover: #4c1d95;
-    --color-border: #d9cdf0;
-    --color-border-strong: #6f7685;
-    --color-focus: #7b39ec;
+    --color-border: #ded3f3;
+    --color-border-strong: #5f5a6b;
+    --color-focus: #7c3aed;
     --color-dep-strong: #4c00a9;
     --color-dep-weak: #9767f7;
-    --color-button: #7b39ec;
+    --color-button: #7c3aed;
   }
 }
 
-/* Light scheme (PROPOSAL, not approved yet), forced by the visitor. */
+/* Light scheme, forced by the visitor. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-bg: #f6f1ff;
-  --color-bg-glow: #ebe0ff;
-  --color-surface: #ffffff;
+  --color-bg: #f7f3ff;
+  --color-surface: #f3edff;
+  --color-surface-elevated: #ffffff;
   --color-surface-brand: #4c1d95;
   --color-text: #1a1a1a;
-  --color-text-muted: #5f6672;
-  --color-accent: #7b39ec;
+  --color-text-muted: #5f5a6b;
+  --color-accent: #7c3aed;
   --color-on-accent: #ffffff;
   --color-on-brand: #ffffff;
-  --color-accent-text: #7b39ec;
-  --color-link: #7b39ec;
+  --color-accent-text: #7c3aed;
+  --color-link: #7c3aed;
   --color-link-hover: #4c1d95;
-  --color-border: #d9cdf0;
-  --color-border-strong: #6f7685;
-  --color-focus: #7b39ec;
+  --color-border: #ded3f3;
+  --color-border-strong: #5f5a6b;
+  --color-focus: #7c3aed;
   --color-dep-strong: #4c00a9;
   --color-dep-weak: #9767f7;
-  --color-button: #7b39ec;
+  --color-button: #7c3aed;
 }

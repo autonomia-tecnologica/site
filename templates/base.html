@@ -6,7 +6,7 @@
 <title>{{ seo.title }}</title>
 <meta name="description" content="{{ seo.description }}">
 <link rel="canonical" href="{{ seo.canonical }}">
-<link rel="icon" href="/assets/logo/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/logo/favicon-32.png" type="image/png" sizes="32x32">
 {% for alt in seo.hreflang %}<link rel="alternate" hreflang="{{ alt.tag }}" href="{{ alt.href }}">
 {% endfor %}{% if seo.feed_href %}<link rel="alternate" type="application/rss+xml" title="{{ seo.site_name }}" href="{{ seo.feed_href }}">
@@ -105,7 +105,7 @@
 <body{% block body_attrs %}{% endblock %}>
 <a id="skip-link" href="#main">{{ t("ui.skip_to_content") }}</a>
 <header class="site-header">
-<a href="{{ home_href }}"><img src="/assets/logo/logo-on-dark.svg" alt="{{ t('ui.home_link') }}" width="957" height="296"><img src="/assets/logo/logo-on-light.svg" alt="{{ t('ui.home_link') }}" width="957" height="296"></a>
+<a href="{{ home_href }}"><img src="/assets/logo/logo-on-dark.svg" alt="{{ t('ui.home_link') }}" width="1041" height="295"><img src="/assets/logo/logo-on-light.svg" alt="{{ t('ui.home_link') }}" width="1041" height="295"></a>
 {% block header_nav %}
 <button type="button" class="site-header__toggle" id="menu-toggle" aria-controls="menu-panel" aria-label="{{ t('ui.menu_open') }}" data-open-label="{{ t('ui.menu_open') }}" data-close-label="{{ t('ui.menu_close') }}" hidden><span></span><span></span><span></span></button>
 <div class="site-header__panel" id="menu-panel">
@@ -143,6 +143,5 @@
 </footer>
 <script src="/scripts/router.js" defer></script>
 {% block scripts %}{% endblock %}
-{% block water %}<script src="/scripts/water.js" defer></script>
-{% endblock %}</body>
+{% block vortex %}{% endblock %}</body>
 </html>

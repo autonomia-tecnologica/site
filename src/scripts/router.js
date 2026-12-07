@@ -1,8 +1,8 @@
 /* Router: soft page changes on top of real pages. Every URL is still a complete static HTML file, so
    crawlers, direct visits and visitors without script get exactly that. With script, a click on an
    internal link fetches the next page, swaps only <main> (and the menu panel, title and meta), and
-   updates the address with the History API. Header, footer and the water canvas are never reloaded, so
-   the water keeps running across pages. When anything looks unusual (a page with its own external
+   updates the address with the History API. Header, footer and the vortex canvas are never reloaded, so
+   the vortex keeps running across pages. When anything looks unusual (a page with its own external
    script, a missing <main>, a failed fetch) it falls back to a normal navigation. No libraries. */
 (function () {
   if (!window.fetch || !window.history || !history.pushState || !window.DOMParser) { return; }
@@ -10,7 +10,7 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // The one duration of the page transition, read from the same token the stylesheets use
-  // (--duration-page in tokens.css), so the content and the water fade together. The header has
+  // (--duration-page in tokens.css), so the content and the vortex fade together. The header has
   // no background of its own: the page background shows behind it.
   function pageFade() {
     var value = getComputedStyle(document.documentElement).getPropertyValue("--duration-page").trim();
@@ -25,15 +25,15 @@
   try { history.scrollRestoration = "manual"; } catch (error) { /* the browser keeps its own */ }
 
   // Scripts that are part of the shell. Any other external script belongs to one page and needs a real load.
-  function isShell(script) { return /\/scripts\/(water|router)\.js$/.test(script.getAttribute("src")); }
+  function isShell(script) { return /\/scripts\/(vortex|router)\.js$/.test(script.getAttribute("src")); }
   function hasPageScript(doc) {
     var scripts = doc.querySelectorAll("script[src]");
     for (var i = 0; i < scripts.length; i++) { if (!isShell(scripts[i])) { return true; } }
     return false;
   }
-  function hasWater(doc) {
+  function hasVortex(doc) {
     var scripts = doc.querySelectorAll("script[src]");
-    for (var i = 0; i < scripts.length; i++) { if (/\/water\.js$/.test(scripts[i].getAttribute("src"))) { return true; } }
+    for (var i = 0; i < scripts.length; i++) { if (/\/vortex\.js$/.test(scripts[i].getAttribute("src"))) { return true; } }
     return false;
   }
 
@@ -75,8 +75,8 @@
     });
   }
 
-  function waterOn(on) {
-    document.dispatchEvent(new CustomEvent("water:toggle", { detail: { on: on } }));
+  function vortexOn(on) {
+    document.dispatchEvent(new CustomEvent("vortex:toggle", { detail: { on: on } }));
   }
 
   function swap(doc, url, scroll) {
@@ -86,17 +86,17 @@
     var nextPanel = doc.getElementById("menu-panel");
     syncHead(doc);
     if (panel && nextPanel) { panel.innerHTML = nextPanel.innerHTML; }
-    // Cover pages swap the water background; every page keeps the normal scroll.
+    // Cover pages swap the vortex background; every page keeps the normal scroll.
     document.body.toggleAttribute("data-cover", doc.body.hasAttribute("data-cover"));
     main.innerHTML = next.innerHTML;
     runScripts(main);
-    var wants = hasWater(doc);
-    if (wants && !document.querySelector("script[src$='/scripts/water.js']")) {
+    var wants = hasVortex(doc);
+    if (wants && !document.querySelector("script[src$='/scripts/vortex.js']")) {
       var script = document.createElement("script");
-      script.src = "/scripts/water.js";
+      script.src = "/scripts/vortex.js";
       document.body.appendChild(script);
     } else {
-      waterOn(wants);
+      vortexOn(wants);
     }
     var hash = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if (hash) { hash.scrollIntoView(); } else { window.scrollTo(0, scroll || 0); }

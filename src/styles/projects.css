@@ -4,7 +4,7 @@
  */
 
 [data-page="projects"] {
-  padding: 2rem max(20px, calc((100% - 960px) / 2));
+  padding: 3rem max(20px, calc((100% - 960px) / 2)) 4rem;
 }
 
 [data-page="projects"] p {
@@ -21,9 +21,10 @@
   list-style: none;
 }
 
-/* A project: the whole card is the link to the repository. The image on the left, 200 px tall,
-   and the text on the right, centered vertically on it. */
-[data-page="projects"] li > a {
+/* A project: the whole card is the link to the repository, or a plain block while the repository
+   is private. The image on the left, 200 px tall, and the text on the right, centered vertically. */
+[data-page="projects"] li > a,
+[data-page="projects"] li > div {
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -47,7 +48,8 @@
 }
 
 @media (max-width: 780px) {
-  [data-page="projects"] li > a {
+  [data-page="projects"] li > a,
+  [data-page="projects"] li > div {
     flex-direction: column;
     align-items: flex-start;
   }

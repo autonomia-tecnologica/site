@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: center;
   min-block-size: calc(100svh - 143px);
-  padding: 2rem max(20px, calc((100% - 1280px) / 2));
+  padding: 3rem max(20px, calc((100% - 1280px) / 2)) 4rem;
   text-align: center;
 }
 

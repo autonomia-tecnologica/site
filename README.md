@@ -17,7 +17,7 @@ content/articles/pt_BR/   articles (Markdown)
 i18n/pt_BR.json           all text of pages and interface, and translated URL segments
 src/build/                static site builder
 templates/                Jinja2 templates (index.html is the home page)
-templates/pages/          one template per page (manifesto, about)
+templates/pages/          one template per page (manifesto, projects, about)
 ```
 
 ## Setup
@@ -71,8 +71,8 @@ the destination (a local path works as a remote, for testing); `--domain` change
 the build address together. The photo reaches the branch only inside the built `dist/`.
 
 This hosting is temporary. The site is published before the company exists and does not show a
-CNPJ. When Autonomia Tecnológica Consultoria starts, the site will be migrated to Kinghost
-(decision of 2026-11-08); the migration is planned, not a possibility.
+CNPJ. The migration to Kinghost (decision of 2026-11-08) was tied to the consultancy, which is
+now a separate line; the migration is to be decided.
 
 ## Lint and tests
 

@@ -8,11 +8,11 @@
   },
   "home": {
     "hero": {
-      "title_start": "Entender tecnologia para",
-      "title_accent": "não ser consumido por ela.",
-      "lead_before": "Leia o",
-      "lead_link": "nosso manifesto",
-      "lead_after": " e nos siga no Substack e no YouTube.",
+      "title_start": "Conhecimento para",
+      "title_accent": "decidir melhor.",
+      "lead_before": "Tecnologia como aliada, autonomia como resultado. Leia o",
+      "lead_link": "manifesto",
+      "lead_after": " e acompanhe no Substack e no YouTube.",
       "substack": "Substack",
       "youtube": "YouTube",
       "github": "GitHub"
@@ -102,7 +102,7 @@
   },
   "pages": {
     "home": {
-      "summary": "Entender tecnologia para não ser consumido por ela: manifesto, artigos e grafo de conhecimento do Autonomia Tecnológica, em português brasileiro."
+      "summary": "Conhecimento para decidir melhor: tecnologia como aliada e autonomia como resultado. Manifesto, artigos e grafo de conhecimento do Autonomia Tecnológica, em português brasileiro."
     },
     "manifesto": {
       "title": "Manifesto",
@@ -126,22 +126,16 @@
     },
     "projects": {
       "title": "Projetos",
-      "summary": "Projetos do Autonomia Tecnológica: repositórios abertos no GitHub, todos gerados com IA, para gerar conhecimento aberto com ferramentas que já existem.",
-      "philosophy": "O desenvolvimento segue uma filosofia: o ambiente de trabalho gira em torno do que a pessoa lê, escreve e entende, e as ferramentas servem a isso. Ela está escrita, para humanos e para modelos de IA, no repositório",
-      "ai_notice": "Todos os projetos abaixo são gerados com IA. O objetivo é gerar conhecimento aberto usando ferramentas tecnológicas que já existem, sem reinventar o que está pronto.",
-      "contribution": "Modificações pessoais são totalmente permitidas e fortemente recomendadas: pegue o que for útil e adapte ao seu jeito. Já o que for enviado ao repositório central depende da avaliação da administração do projeto.",
+      "summary": "Projetos do Autonomia Tecnológica: o Redemoinho, a prática da teoria, com máquinas, serviços e regras declarados como código. O repositório público sai em breve.",
+      "philosophy": "O Redemoinho nasce de uma filosofia: o ambiente de trabalho gira em torno do que a pessoa lê, escreve e entende, e as ferramentas servem a isso. Ela está escrita, para humanos e para modelos de IA, no",
+      "philosophy_link": "manifesto",
+      "ai_notice": "O Redemoinho é gerado com IA e reúne ferramentas maduras em vez de reinventar o que já existe. O foco é autonomia: a rede inteira declarada em uma pasta, pronta para ser lida e adaptada.",
+      "contribution": "O Redemoinho é feito para ser adaptado ao seu jeito. A contribuição ao repositório central será definida quando ele for aberto.",
       "items": {
-        "ambiente-de-trabalho": {
-          "description": "Não tem código: é o texto da filosofia do ambiente de trabalho, que os outros projetos citam e que vale sobre eles. Define o que é o ambiente e as premissas que todos seguem, e é escrito para ser lido por modelos de IA, mas qualquer pessoa pode lê-lo.",
-          "image_alt": "Captura de tela do repositório ambiente-de-trabalho no GitHub."
-        },
-        "ai-tmux-workspace": {
-          "description": "Um workspace minimalista baseado em tmux, sem pretensão de ser algo novo: um repositório por janela, com um agente de IA ao lado. Mostra o estado de cada sessão, as tarefas do backlog e as mudanças do repositório. Funciona em Linux e macOS, e no Windows pelo WSL2.",
-          "image_alt": "Captura de tela do workspace com a lista de repositórios, o agente de IA e o terminal."
-        },
-        "at": {
-          "description": "A aplicação do Autonomia Tecnológica: um motor de tarefas determinístico que roda dentro de uma pasta, como um binário só, com linha de comando, WebApp e um interpretador de conversa. Reúne pequenas funcionalidades num software condensado, reaproveitando componentes maduros em vez de reinventar o que já existe.",
-          "image_alt": "Captura de tela do WebApp do AT, com os cartões de contagem de tarefas, a barra de progresso e os projetos de demonstração."
+        "redemoinho": {
+          "name": "Redemoinho",
+          "description": "A rede inteira em uma pasta: máquinas, serviços e regras declarados como código. O repositório público sai em breve.",
+          "image_alt": "Marca do Redemoinho: disco azul com espiral branca."
         }
       }
     },

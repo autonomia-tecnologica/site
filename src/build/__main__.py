@@ -28,7 +28,7 @@ if Path(sys.prefix).resolve() != VENV_DIR.resolve():
         sys.exit(1)
     os.execv(str(VENV_PYTHON), [str(VENV_PYTHON), "-m", "src.build", *sys.argv[1:]])
 
-from .config import PHOTO_FILE_NAME, PROJECTS, PROJECTS_DIR
+from .config import PAGES, PHOTO_FILE_NAME, PROJECTS, PROJECTS_DIR
 from .content import BuildError, PENDING_MARKER, find_pending_markers, load_entries, load_locales
 from .site import build_site
 
@@ -100,6 +100,9 @@ def find_images(warnings: list[str]) -> dict[str, Path]:
 
     A project without an image is shown without one (a warning, in development and production)."""
     found = {}
+    if "projects" not in PAGES:
+        # The Projects page is switched off (see PROJECTS_PAGE_ENABLED in config.py): no images are needed.
+        return found
     for name in PROJECTS:
         path = ROOT / PROJECTS_DIR / f"{name}.png"
         if path.is_file():
