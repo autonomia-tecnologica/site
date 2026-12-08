@@ -33,7 +33,9 @@ scheme change touches one file.
   (`#a78bfa` on dark, about 6.9:1; `#7c3aed` on light).
 - The header and the footer are transparent, so the page background shows behind them on every
   page.
-- The pill button is one solid purple fill in both schemes, no gradient and no shadow.
+- The home pill button is a muted surface (`--color-surface`) with a thin border, no gradient and
+  no shadow. It is 46 px high and 16 px type, so it reads as a secondary action under the title.
+  Hover moves only the border to the accent.
 
 ## Vortex background
 
@@ -123,7 +125,8 @@ plain titles.
   `prefers-reduced-motion` the transition is off.
 - Motion: the button's only transition is turned off under `prefers-reduced-motion`.
 - Button hover changes the border to `--color-text`, not the fill. A dark brand fill has
-  too little contrast with the dark page to show a change alone.
+  too little contrast with the dark page to show a change alone. The home pill is a muted surface
+  and its hover moves only the border to `--color-accent-text`.
 - Button error (`aria-invalid="true"`) is a dashed border, not red. The message text comes
   from i18n, next to the control.
 
@@ -178,7 +181,8 @@ plain titles.
   the width and height attributes are `1041` and `295`.
 - `favicon-32.png` is rendered from `symbol.svg`. The SVG favicon is `favicon.svg`.
 - The hero symbol on the Home page and the centered symbol of the screensaver are the same flat
-  disc, inlined in `templates/symbol.html`.
+  disc, inlined in `templates/symbol.html`. On the Home page it is a watermark: 45% opacity on
+  desktop and 34% on phones, behind the title and the buttons.
 - The colors inside these SVG files are the art's own. They are the exception to the token rule
   above: they are not written in the stylesheets or templates.
 - License: the logo, the symbol, the visual identity and the name "Autonomia Tecnológica" are all

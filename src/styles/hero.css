@@ -61,10 +61,11 @@
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px;
 }
 
-/* Desktop: a flat accent disc with the AT cut out, at 7% from the top of the hero, rotated. */
+/* Desktop: a flat accent disc with the AT cut out, at 7% from the top of the hero, rotated.
+   It is a watermark: the low opacity keeps it behind the title and the buttons. */
 .hero__symbol {
   position: absolute;
   top: 7%;
@@ -72,6 +73,7 @@
   z-index: 0;
   width: clamp(690px, 61vw, 950px);
   height: auto;
+  opacity: 0.45;
   transform: rotate(-1.5deg);
   pointer-events: none;
 }

@@ -59,7 +59,7 @@
   --color-focus: #a78bfa;
   --color-dep-strong: #d2bbff;
   --color-dep-weak: #816daa;
-  /* Pill button: one solid fill, no gradient, no shadow. Its text is --color-on-accent. */
+  /* Button fill: one solid color, no gradient, no shadow. Its text is --color-on-accent. */
   --color-button: #7c3aed;
 }
 
