@@ -44,9 +44,11 @@ library). It replaces the old water shader.
   the article page, the manifesto, the projects page and the knowledge graph keep the flat
   background, so nothing moves behind the reading. The canvas is part of the page's vortex block,
   outside `<main>`, so the router swaps the content without reloading it.
-- **What it does:** a few thin Archimedean spirals in `--color-accent`, with alpha between 0.18 and
-  0.35, rotating slowly. The center follows the pointer with damping; a click or tap sends a short
-  pulse. No text moves.
+- **What it does:** three soft Archimedean spiral arms in two low-alpha layers, 0.13 and 0.06, in
+  `--color-accent`, with the stroke fading at the center and at the outer edge. One turn takes about
+  3.5 minutes. The center drifts at most 4.5% of the short side toward the pointer, eased over about
+  two seconds, and a click sends one slow ring from the pointer that fades over four seconds. No
+  flash, no snap, no line thickening; no text moves.
 - **Performance:** DPR capped at 1.5, `requestAnimationFrame`, paused while `document.hidden`.
   Under `prefers-reduced-motion` it draws one still frame and stops. Below 780 px it draws one
   still frame at the size of the window. A canvas with `data-vortex-static` always gets the still
