@@ -676,6 +676,7 @@ def build_site(
             "site_name": site_name,
             "og_type": og_type,
             "og_locale": locale,
+            "og_image": absolute("/assets/logo/og-image.png"),
             "hreflang": [{"tag": alt["tag"], "href": absolute(alt["href"])} for alt in hreflang or []],
             "json_ld": json_ld or [],
             "feed_href": absolute(feed) if feed else None,

@@ -8,6 +8,7 @@
 <link rel="canonical" href="{{ seo.canonical }}">
 <link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/logo/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png" sizes="180x180">
 {% for alt in seo.hreflang %}<link rel="alternate" hreflang="{{ alt.tag }}" href="{{ alt.href }}">
 {% endfor %}{% if seo.feed_href %}<link rel="alternate" type="application/rss+xml" title="{{ seo.site_name }}" href="{{ seo.feed_href }}">
 {% endif %}{% for href in stylesheets %}<link rel="stylesheet" href="{{ href }}">
@@ -16,6 +17,13 @@
 <meta property="og:description" content="{{ seo.description }}">
 <meta property="og:url" content="{{ seo.canonical }}">
 <meta property="og:site_name" content="{{ seo.site_name }}">
+<meta property="og:image" content="{{ seo.og_image }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="{{ seo.site_name }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="{{ seo.og_image }}">
 {% if seo.og_locale %}<meta property="og:locale" content="{{ seo.og_locale }}">
 {% endif %}{% for block in seo.json_ld %}<script type="application/ld+json">{{ block|tojson }}</script>
 {% endfor %}<script>
