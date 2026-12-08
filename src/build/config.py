@@ -38,7 +38,7 @@ STANDALONE_STYLESHEETS = (
 # Each page is templates/pages/<key>.html; its text is in i18n/<locale>.json under pages.<key>,
 # and its URL segment under url.pages.<key>. The home page is templates/index.html.
 # The Projects page lists the projects that are ready to be shown. Today it shows only the Redemoinho,
-# whose repository is still private: the card has no link. Set PROJECTS_PAGE_ENABLED to False to hide
+# whose repository is public: the card links to GitHub. Set PROJECTS_PAGE_ENABLED to False to hide
 # the page from the build, the navigation, llms.txt and the sitemap.
 PROJECTS_PAGE_ENABLED = True
 PAGES = tuple(
@@ -76,5 +76,5 @@ PHOTO_FILE_NAME = "busto-C.png"
 # its card is shown without a link.
 PROJECTS_ORG_URL = "https://github.com/autonomia-tecnologica"
 PROJECTS = ("redemoinho",)
-PROJECTS_PRIVATE = ("redemoinho",)
+PROJECTS_PRIVATE = ()
 PROJECTS_DIR = "content/projects"

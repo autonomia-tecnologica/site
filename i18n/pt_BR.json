@@ -126,15 +126,15 @@
     },
     "projects": {
       "title": "Projetos",
-      "summary": "Projetos do Autonomia Tecnológica: o Redemoinho, a prática da teoria, com máquinas, serviços e regras declarados como código. O repositório público sai em breve.",
+      "summary": "Projetos do Autonomia Tecnológica: o Redemoinho, a prática da teoria, com máquinas, serviços e regras declarados como código.",
       "philosophy": "O Redemoinho nasce de uma filosofia: o ambiente de trabalho gira em torno do que a pessoa lê, escreve e entende, e as ferramentas servem a isso. Ela está escrita, para humanos e para modelos de IA, no",
       "philosophy_link": "manifesto",
       "ai_notice": "O Redemoinho é gerado com IA e reúne ferramentas maduras em vez de reinventar o que já existe. O foco é autonomia: a rede inteira declarada em uma pasta, pronta para ser lida e adaptada.",
-      "contribution": "O Redemoinho é feito para ser adaptado ao seu jeito. A contribuição ao repositório central será definida quando ele for aberto.",
+      "contribution": "O Redemoinho é feito para ser adaptado ao seu jeito. O repositório central é público; a contribuição segue o README dele.",
       "items": {
         "redemoinho": {
           "name": "Redemoinho",
-          "description": "A rede inteira em uma pasta: máquinas, serviços e regras declarados como código. O repositório público sai em breve.",
+          "description": "A rede inteira em uma pasta: máquinas, serviços e regras declarados como código. Repositório público no GitHub.",
           "image_alt": "Marca do Redemoinho: disco azul com espiral branca."
         }
       }
