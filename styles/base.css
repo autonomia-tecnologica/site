@@ -1,0 +1,160 @@
+/*
+ * Base: page background, text, headings, links, focus and the skip link.
+ * Element selectors and the skip link's id only. Colors and font families come from tokens.css.
+ * Rationale: see DESIGN.md.
+ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/*
+ * Page navigation: browsers that support cross-document view transitions crossfade between pages
+ * instead of flashing white. The header keeps its place across pages. Others navigate as usual.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(root) {
+  animation-duration: var(--duration-page);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+/*
+ * The page is a flat --color-bg. There is no gradient and no glow: depth comes from the content,
+ * the thin borders and the low-alpha vortex on the cover pages.
+ */
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/*
+ * Vortex: the canvas that src/scripts/vortex.js mounts behind the cover pages. It covers the
+ * viewport, never takes a click, and fades in once it has drawn. Without script it stays hidden.
+ */
+body > canvas[data-vortex] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-page) ease;
+}
+
+body > canvas[data-vortex][data-ready] {
+  opacity: 1;
+}
+
+/*
+ * The header has no fill of its own: the page background is what shows behind it, on every page.
+ * There is no topbar background to switch or fade, so the bar can never differ from the page
+ * (Rafael's decision). Only the content and the vortex fade (--duration-page).
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  body > canvas[data-vortex] {
+    transition: none;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-title);
+  line-height: 1.25;
+}
+
+/* The page title of the content pages (manifesto, articles, graph, projects): one style on all of
+   them, the size the manifesto title already had. The presentation pages (home, about) keep their
+   own title. */
+[data-page="manifesto"] > h1,
+[data-page="graph"] > h1,
+[data-page="projects"] > h1,
+[data-kind="article"] > h1 {
+  margin: 0.67em 0;
+  font-family: var(--font-title);
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Links have no underline (Rafael's decision). They stand out by color; in the reading block also by weight.
+   Visited links use the muted text color, not red. */
+a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+a:visited {
+  color: var(--color-text-muted);
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+/* One focus ring for every interactive element. */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The skip link is off screen until it gets focus, then it sits at the top left. Touch target: 44 px. */
+#skip-link {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 1;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0.5rem 1rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  transform: translateY(-250%);
+}
+
+#skip-link:focus {
+  transform: none;
+}
+
+/* Text for screen readers only: the language list's title (the site name is already in the header),
+   the articles page's h1 (the page shows article titles as h2) and the "opens in a new tab" note of links. */
+#root-title,
+#feed-title,
+[data-sr-only] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The footer is always at the bottom: main takes the free height. */
+main {
+  flex: 1;
+}
