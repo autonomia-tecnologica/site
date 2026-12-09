@@ -43,15 +43,17 @@
   color: var(--color-accent);
 }
 
+/* The lead is the project definition, not a slogan: the smaller scale keeps the whole sentence on
+   the first screen, clear of the symbol. See DESIGN.md. */
 .hero__lead {
   position: relative;
   z-index: 1;
-  margin: 34px 0 28px;
+  margin: 26px 0 24px;
   font-family: var(--font-title);
-  font-size: clamp(24px, 2.2vw, 31px);
+  font-size: clamp(20px, 1.7vw, 24px);
   font-weight: 300;
-  line-height: 1.27;
-  letter-spacing: -0.7px;
+  line-height: 1.32;
+  letter-spacing: -0.35px;
   color: var(--color-text);
 }
 
@@ -82,7 +84,7 @@
   .hero {
     display: block;
     padding-inline: 20px;
-    padding-block: 11vh 90px;
+    padding-block: 8vh 70px;
     min-block-size: calc(100svh - 76px);
   }
 
@@ -93,8 +95,8 @@
   }
 
   .hero__lead {
-    margin: 28px 0 26px;
-    font-size: clamp(21px, 6vw, 27px);
+    margin: 22px 0 20px;
+    font-size: clamp(19px, 5.3vw, 23px);
   }
 
   .hero > div:not(.prose) {

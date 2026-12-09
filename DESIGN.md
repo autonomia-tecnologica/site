@@ -62,6 +62,17 @@ library). It replaces the old water shader.
 - **Text stays still.** The canvas sits behind the content with `z-index: -1` and
   `pointer-events: none`; it never covers text or buttons.
 
+## Home hero
+
+- The hero is one screen, not a scrolling cover: the title, the project definition and the three
+  channel buttons fit the first viewport. The lead is the definition, not a slogan, because it says
+  what the project does; the manifesto keeps the longer explanation.
+- The lead is `clamp(20px, 1.7vw, 24px)` with a 1.32 line height; at 1280 x 650 it is five lines and
+  the buttons end at 618 px. The 47% column keeps the text left of the symbol, which is absolute
+  inside the hero and scrolls away with the cover.
+- Below 780 px the top padding is `8vh` so the definition and the buttons stay above the fold on a
+  360 x 740 screen; the symbol sits behind the buttons, never behind the paragraph.
+
 ## Header and footer
 
 - **Header:** scrolls with the page. It has no fill of its own: the flat page background is behind
