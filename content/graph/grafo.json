@@ -1,4 +1,455 @@
 {
   "version": 3,
-  "nodes": []
+  "nodes": [
+    {
+      "id": 9,
+      "title": "LLM",
+      "description": "Modelo de linguagem de grande porte: rede neural treinada sobre grandes volumes de texto para prever o próximo token; base dos assistentes de texto.",
+      "status": "registered",
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        10
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Matriz (matemática)",
+      "description": "Arranjo retangular de números organizado em linhas e colunas; operações (soma, multiplicação) e uso na representação de dados e de transformações lineares.",
+      "status": "registered",
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Segurança da Informação",
+      "description": "Área que protege a informação e os sistemas que a tratam. Busca preservar três propriedades: confidencialidade (só quem tem autorização acessa), integridade (nada é alterado sem autorização) e disponibilidade (a informação está acessível quando necessária). A família de normas ISO/IEC 27000 é a referência internacional da área.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Introdução ao Autonomia Tecnológica",
+          "link": "https://youtu.be/vRIy0tH0Ym4",
+          "type": "vídeo"
+        },
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Segurança de Aplicações",
+      "description": "Parte da segurança da informação voltada ao software. Reúne práticas de projeto, código, teste e operação que evitam, encontram e corrigem vulnerabilidades (falhas que alguém pode explorar) em aplicações, como injeção de comandos e controle de acesso quebrado. O OWASP Top 10 é uma lista pública das categorias de falha mais comuns em aplicações web.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Introdução ao Autonomia Tecnológica",
+          "link": "https://youtu.be/vRIy0tH0Ym4",
+          "type": "vídeo"
+        },
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        14
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Inteligência Artificial",
+      "description": "Campo da computação que estuda e constrói sistemas capazes de executar tarefas associadas à inteligência humana, como classificar, prever, planejar e gerar texto ou imagem. Inclui a busca em espaços de estados (problemas representados como grafos) e o aprendizado de máquina, do qual os modelos de linguagem de grande porte (LLM) fazem parte.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Introdução ao Autonomia Tecnológica",
+          "link": "https://youtu.be/vRIy0tH0Ym4",
+          "type": "vídeo"
+        },
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [
+        17
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Grafo (matemática)",
+      "description": "Estrutura formada por vértices (pontos) e arestas (ligações entre pares de vértices). Num grafo dirigido, cada aresta tem um sentido, de um vértice para outro; um grafo dirigido é acíclico quando nenhum caminho volta ao vértice de onde saiu. Grafos modelam redes, rotas e dependências.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Introdução ao Autonomia Tecnológica",
+          "link": "https://youtu.be/vRIy0tH0Ym4",
+          "type": "vídeo"
+        },
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Grafo de Conhecimento",
+      "description": "Representação de conhecimento em forma de grafo: entidades ou assuntos são os vértices, e as relações entre eles são arestas com um tipo definido. A Wikidata e os dados descritos em RDF, padrão do W3C, são exemplos públicos.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Introdução ao Autonomia Tecnológica",
+          "link": "https://youtu.be/vRIy0tH0Ym4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        17
+      ],
+      "weak_dependencies": [
+        16
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Vulnerabilidade",
+      "description": "Falha ou fraqueza em um sistema, processo ou controle que pode ser explorada para violar a confidencialidade, a integridade ou a disponibilidade da informação. Diferente de um defeito funcional, que impede o sistema de funcionar, a vulnerabilidade é uma possibilidade de abuso. Vulnerabilidades públicas recebem um identificador CVE e uma nota de gravidade, como a do CVSS.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        14
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Inventário de Ativos",
+      "description": "Registro atualizado dos ativos de uma organização (equipamentos, sistemas, software, dados, contas e serviços), com responsável, localização e as ligações entre eles. Sem ele não se sabe o que proteger nem o que está exposto. É o primeiro dos CIS Critical Security Controls e um controle do anexo A da ISO/IEC 27001.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        14
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Superfície de Ataque",
+      "description": "Conjunto de pontos pelos quais alguém pode tentar entrar em um sistema ou extrair dados dele: interfaces de rede, aplicações, contas, credenciais, dependências de software e integrações. Cresce com o número de componentes e de ligações entre eles, porque uma falha em um componente pode abrir caminho para outro. Reduzi-la, desligando o que não é usado e limitando acessos, é uma prática básica de defesa.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        14
+      ],
+      "weak_dependencies": [
+        17,
+        19,
+        20,
+        24
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Análise de Riscos",
+      "description": "Processo que identifica ativos, ameaças e vulnerabilidades e estima, para cada combinação, a probabilidade de um incidente e o impacto que ele causaria, como perda financeira, multa ou parada da operação. O resultado indica quais controles aplicar primeiro. A ISO/IEC 27005 e o NIST SP 800-30 descrevem o processo.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        14
+      ],
+      "weak_dependencies": [
+        19,
+        20
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Teste de Invasão",
+      "description": "Avaliação autorizada que simula um ataque real contra um sistema ou uma organização para encontrar e explorar vulnerabilidades antes de um atacante (em inglês, penetration test ou pentest). Pode ser manual ou apoiada por ferramentas automatizadas, como scanners, fuzzing e agentes de IA. O resultado é um relatório com as falhas encontradas, o impacto de cada uma e como corrigi-las.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        19,
+        21
+      ],
+      "weak_dependencies": [
+        15,
+        16
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Explosão Combinatória (matemática)",
+      "description": "Crescimento muito rápido, em geral exponencial ou fatorial, do número de combinações ou caminhos possíveis quando cada passo abre várias escolhas. Num grafo em que cada vértice leva a b outros, há b^d caminhos de comprimento d a partir de um vértice. No xadrez, o número de partidas possíveis é estimado em cerca de 10^120 (número de Shannon), o que torna impossível percorrer todas.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        17
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Rede Neural Artificial",
+      "description": "Modelo computacional formado por camadas de unidades (neurônios artificiais) ligadas por conexões com pesos numéricos. A entrada atravessa as camadas como uma sequência de multiplicações de matrizes seguidas de funções não lineares, até gerar a saída; os pesos são ajustados no treinamento a partir de exemplos. É a base do aprendizado profundo e dos LLM.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        10
+      ],
+      "weak_dependencies": [
+        16,
+        17
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Amostragem de Tokens",
+      "description": "Etapa em que um LLM escolhe o próximo token a partir da distribuição de probabilidades que calculou. Parâmetros como temperatura, top-k e top-p controlam o quanto a escolha é aleatória: com temperatura zero o modelo tende a escolher sempre o token mais provável; com valores maiores, a resposta varia mais. Por isso a mesma pergunta pode gerar textos diferentes.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        9
+      ],
+      "weak_dependencies": [
+        25
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Arquitetura de Software",
+      "description": "Estrutura de alto nível de um sistema: os componentes, a responsabilidade de cada um, as fronteiras entre eles e como se comunicam. Define onde cada funcionalidade vive, e suas decisões são as mais difíceis de mudar depois. A norma ISO/IEC/IEEE 42010 descreve como documentá-la.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Arquitetura de Segurança",
+      "description": "Parte da arquitetura de um sistema ou organização que define onde ficam os controles de segurança e como eles se encaixam: fronteiras de confiança, segmentação de rede, autenticação e autorização, registro de eventos e proteção de dados. Aplica princípios como defesa em profundidade e menor privilégio, para que uma falha isolada não comprometa o resto. O NIST SP 800-160 e o modelo SABSA são referências públicas.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        14,
+        27
+      ],
+      "weak_dependencies": [
+        15,
+        21,
+        22
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Conjunto de Instruções",
+      "description": "Lista das operações que um processador executa (somar, comparar, ler e gravar na memória, desviar o fluxo), com o formato binário de cada uma. Famílias diferentes de processadores têm conjuntos diferentes, como x86-64 (Intel e AMD) e ARM; por isso um programa compilado para uma não roda direto na outra.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Linguagem Assembly",
+      "description": "Linguagem de programação de baixo nível em que cada instrução corresponde, quase uma a uma, a uma instrução de máquina do processador, escrita com nomes legíveis (como MOV e ADD) em vez de números. Um montador (assembler) a traduz para código de máquina. Cada conjunto de instruções tem o próprio assembly.",
+      "status": "registered",
+      "reviewed": false,
+      "refs": [
+        {
+          "title": "Segurança já era difícil, IA só piorou",
+          "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        29
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    }
+  ]
 }

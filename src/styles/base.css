@@ -103,14 +103,14 @@ h4 {
 }
 
 /* Links have no underline (Rafael's decision). They stand out by color; in the reading block also by weight.
-   Visited links use the muted text color, not red. */
+   Every link stays purple, visited or not: a muted visited link no longer looks clickable (decision of 2026-12-18). */
 a {
   color: var(--color-link);
   text-decoration: none;
 }
 
 a:visited {
-  color: var(--color-text-muted);
+  color: var(--color-link);
 }
 
 a:hover {

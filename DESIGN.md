@@ -111,8 +111,8 @@ item, not to the tokens.
 ## Links
 
 Links have no underline, anywhere (Rafael's decision). They are told apart by color
-(`--color-link`) and, in the reading block, by weight (600). Visited links use
-`--color-text-muted`, never red. Hover uses `--color-link-hover`. Titles that are links look like
+(`--color-link`) and, in the reading block, by weight (600). Every link stays purple, visited
+or not (decision of 2026-12-18): a muted visited link no longer looks clickable. Hover uses `--color-link-hover`. Titles that are links look like
 plain titles.
 
 ## Classes
@@ -153,31 +153,135 @@ plain titles.
 
 ## Knowledge graph
 
-- The page (`graph.css`) selects only by `data-*` attributes and elements: no class, as in the
-  rest of the site.
-- Dependencies: a strong edge is solid, a weak one is dashed (`--color-dep-strong`,
-  `--color-dep-weak`). The shape carries the difference too, not only the color.
-- A topic with no refs has a thin dashed border. A topic with refs has a solid one.
-- Below 780 px the canvas is shown at its natural size, so the labels keep their size, and it
-  scrolls sideways in its own box while the page scrolls down. From 780 px the canvas is the
-  main view, and the open topic sits in a panel beside it. The read is one topic at a time, in
-  the panel, so no list of all topics is shown: the list of links stays for screen readers only,
-  and it holds every topic, the independent ones too, with no levels.
-- With script, on a touch screen one finger pans the canvas and two fingers zoom it (from 1x to
-  3x, around the point between the fingers). `touch-action: none` is set only then, so the
-  browser does not pan or zoom under the finger. Without script the canvas scrolls natively and
-  does not zoom.
-- Below 780 px the open topic is a bottom sheet over the page. Script scrolls the topic's node
-  into the space above the sheet, so the sheet never covers the node the reader chose.
+- The page (`graph.css`, `graph-map.css`) selects only by `data-*` attributes and elements: no
+  class, as in the rest of the site.
+- **How to read it, first:** two plain sentences right under the title, above the map
+  (`graph.intro`): a block is a topic, an arrow runs from what you study first to the topic it
+  supports, and linked topics sit close together. The legend and the data line stay under the map.
+- **The graph floats in space (item 587).** No floor, grid, ground diamond or shadow, on the map or
+  on the mini-map. `graph_layout.py` and `graph_space.py` compute x, y and z at build time, all
+  three from connectivity: each connected component gets a 3D multilevel force layout (coarsen by
+  matching neighbours, lay out the coarsest graph, refine level by level with grid-limited
+  repulsion), is turned so its widest spread runs across the screen and its thinnest toward the
+  camera, and is scaled so a typical edge is 5 cube edges long. Components are packed in rows and
+  then moved apart until none overlaps another in any of the four quarter views. Deterministic (fixed
+  seed); 5,000 topics take about 3.4 s of pure Python.
+- **Room to breathe.** With the largest cube edge `SIDE` = 0.8 world units: no two topics closer
+  than 3.5 `SIDE` in space (a collision pass, exact, tested on every layout), and, for graphs up to
+  400 topics, no two closer than 6 `SIDE` on screen in any quarter view, and no edge passing closer
+  than 1.2 `SIDE` to a topic it does not touch (a node-edge repulsion pass on screen). A large graph
+  keeps the 3D minimum only; it is read by zooming in.
+- **Size is relevance, with a floor.** A cube's edge grows on a log scale with how many topics depend
+  on it (directly or not), how many it depends on and how many references it has. The smallest
+  keeps 68% of the edge of the largest, so even with the 10% depth shrink it stays above 60% on
+  screen (tested). Every topic is labelled and fully opaque at the default and near zoom of a small
+  graph; only a focus fades the others. The legend says a small block is not a lesser topic.
+- **Depth cues instead of a floor:** cubes and edges are painted back to front (painter's
+  algorithm), so a nearer cube hides the part of a farther line behind it; far cubes are up to 10%
+  smaller and their faces fade a little toward `--color-bg` (four depth bands, the far one at 70%
+  of the token); near edges are slightly thicker. Labels never fade with depth.
+- **Projection:** `graph-projection.js`, pure functions tested from Python with Node
+  (`tests/build/test_graph_projection.py`, which also checks that `graph_space.py` measures the same
+  screen). At the first view world +x runs to the lower right, +y to the lower left, +z straight up:
+  the horizontal mirror of the right-handed view of item 585, which Rafael read as running from
+  south-east to north-west. "Girar" (and R) turns the picture 90 degrees counter-clockwise on screen,
+  seen from above; four turns come back to the start. Shift and drag turns it freely about the
+  vertical axis, and "Girar" then goes to the next quarter view. Cubes are upright glyphs (a regular
+  hexagon with three faces), the same at any angle; labels are never mirrored. On first load the map
+  opens on the quarter view where the whole graph shows largest in its box (a wide desktop box and
+  a tall phone may get different sides of the same graph).
+- **Edges:** a strong edge is solid, a weak one dashed (`--color-dep-strong`, `--color-dep-weak`);
+  the arrow runs from the prerequisite to the topic it supports. Up close each edge stops 2 px
+  short of both cube outlines, ends in an arrow head of a fixed size (10 px, 13 px on the focused
+  topic, whatever the zoom) with a notch and a 2 px outline in `--color-bg`, and has a halo in
+  `--color-bg` 3 px wider than the line, so it reads over lines and cubes behind it. Edges are
+  straight. Level of detail: an edge that only passes through the view (both ends off screen) is a
+  faint thin line behind everything; with more than 160 edges ending on screen the plain ones fade
+  (down to 40%), and above 300 they lose the halo and the weak ones are solid, thinner and lighter
+  instead of dashed (dashes cost the most to raster). Highlighted edges keep everything.
+- **Labels** (`graph-labels.js`): the title on up to three lines (150 px wide, 13 px; 118 px and
+  12 px below 560 px), with a `--color-bg` halo, placed beside its cube at the first free of eight
+  positions in three rings (right first), plus slid and nudged variants when few topics are on
+  screen. A label avoids other labels, other cubes (and a margin around them), the mini-map, and,
+  less strongly, the lines. Up to 120 topics on screen, every one gets a label (the least covered
+  place if none is free) and up to 40 are refined by a local search; further out the focused topic,
+  its neighbours and the larger cubes come first and a label that does not fit is left out. A click
+  on a label opens its topic. A pan reuses the last placement.
+- **Drawing:** plain Canvas 2D, no library. Colors come from the tokens, read at run time and again
+  when the scheme changes. A cube has its top in `--color-surface-elevated`, its sides in
+  `--color-surface` and `--color-border`, and an outline in `--color-border-strong`; a topic with
+  no refs has a dashed outline. With up to 120 topics on screen a cube is at least 10 px. Below
+  3.5 px of cube edge topics are dots, below 6 px flat glyphs in one path.
+- **Faded topics are opaque.** When a topic is focused the others fade, by colours mixed with
+  `--color-bg` (30% of the token), not by transparency, so an edge under a faded block never shows
+  through it.
+- **Focus:** a click or tap, Enter, a search result or a link opens a topic. Its block turns
+  `--color-accent` with a `--color-text` outline; its prerequisites get their top in the dependency
+  color (strong or weak), the topics it supports in `--color-link`, and every other block fades.
+  The open topic's study trail is numbered on the blocks in `--color-accent` badges.
+- **Navigation:** drag pans, the wheel and two fingers zoom around the point under them, a double
+  click zooms in. The tool row above the map has the title search (accents ignored, up to eight
+  results), zoom in and out, "Girar" (90 degree steps), "Ver tudo" and "Ver vizinhança" (the
+  focused topic with its neighbours). On the focused canvas: the arrows move to the neighbour that
+  lies that way (or the nearest topic that way), Enter opens, Esc closes the topic and then clears
+  the focus, + and − zoom, R turns. A polite live region says the focused topic and how many
+  prerequisites it has and how many topics it supports. Moves fly over about half a second; under
+  `prefers-reduced-motion` they jump.
+- **Mini-map:** top right of the map, every topic as a dot and the part on screen as an
+  `--color-accent` frame. A click or drag on it moves the map there. It is hidden while every topic
+  is on screen (it would only cover a corner), and a fit of part of the graph keeps its column free.
+- Below the map: one line with the keys, then the legend (strong and weak arrows, block size, and
+  the dashed outline only when some topic has no refs), then one line linking `grafo.json` and the
+  CC BY 4.0 license.
+- Each topic's text carries a muted label: "gerado por IA, aguardando avaliação" while `reviewed`
+  is false, "gerado por IA e avaliado por Rafael Correia" when it is true. The refs come right
+  after the label, then the direct prerequisites (each marked required or recommended), then the
+  study trail, then "Apoia o estudo de" (the topics that depend on this one).
+- **References** are grouped by type, each group under its own heading from `graph.ref_types`
+  (the type is folded to lower case without accents: `vídeo` reads `video`): "Vídeos próprios",
+  "Artigos próprios", "Verbetes próprios", "Podcasts próprios", "Páginas do site", "Fontes
+  externas", in that order. The link text is the ref's own `title` (the video's title), never the
+  bare type word. A type with no heading stops the build.
+- The trail is computed by the script from the map data (it mirrors `compute_trail`), because
+  writing every trail into the page grows with the square of the graph.
+- The panel has a "Fechar" link (44 px target); Esc does the same. From 780 px it sits beside the
+  map; below 780 px it is a bottom sheet over half of the screen, the page scrolls the map to the
+  top and the map keeps the topic above the sheet.
 - A topic opens by `data-current`, which `graph.js` sets, with `pushState` for the URL. Without
-  script the fragment decides, through `:target` alone (the fallback). Below 780 px it is a bottom
-  sheet.
+  script the fragment decides, through `:target` alone, the map is hidden and the list of topics is
+  shown as a readable index. With script the list stays for screen readers only.
 - The trail filter is a radio group at the top of the panel: "only required" shows the strong
-  steps, "all" shows every step (the default, and what the page shows without script). Hidden
-  steps leave the list and get no mark on the canvas, and the numbers follow the steps shown.
-  A trail with no required step is hidden in "only required". The filter keeps no state in
-  the browser storage and is shown only when the open topic has a trail.
-- Transitions run only under `prefers-reduced-motion: no-preference`.
+  steps, "all" shows every step (the default). Hidden steps leave the list and lose their badge,
+  and the numbers follow the steps shown. The filter keeps no state in the browser storage and is
+  shown only when the open topic has a trail.
+- Scale: `scripts/graph_perf.py` drives the map with a synthetic graph of 5,000 topics
+  (`tests/build/synthetic_graph.py`) in headless Chromium and reports frame times.
+  `tests/visual/test_graph_spacing.py` builds the real graph and checks, on "Ver tudo" at 1280 x 800
+  and 390 x 844, light and dark, that every topic is labelled and that no two labels, no two cubes
+  and no label and another cube overlap on screen.
+- **Research behind item 587** (what was adopted, and why):
+  - Multilevel spring-electrical layout (Walshaw 2000; Hu 2005), here in 3D with a uniform grid in
+    place of the octree: fast and deterministic in pure Python.
+  - A collision pass after the forces for a hard minimum distance (as d3-force's forceCollide), and
+    overlap removal after layout rather than inflating the whole drawing (Gansner and Hu, PRISM).
+  - Node-edge repulsion on screen so lines do not cross unrelated cubes (Bertault's PrEd).
+  - Greedy point-feature label placement with candidate positions (Christensen, Marks and Shieber
+    1995), the slider model (van Kreveld, Strijk and Wolff 1999) and local search for small sets.
+  - Labels need room planned in the layout, not added afterwards (Hu, "Visualizing graphs with node
+    and edge labels", 2009): the screen separation is sized for a label beside each cube.
+  - Arrow heads clutter when they overlap (Holten and van Wijk 2009); they are small, fixed in size,
+    at the cube outline, and drawn only for edges that end on screen. Tapered edges read slightly
+    better in that study but cost more per edge on a canvas, and the arrow is what Rafael asked for:
+    skipped.
+  - A halo (casing) under lines and text, as cartography and graph tools do (for example Ogma's edge
+    halos), so arrows read on light and dark schemes.
+  - Motion is the strongest depth cue on a flat screen (Ware and Franck 1996; Ware and Mitchell
+    2005, 2008): animated quarter turns and a free turn with Shift and drag. Static cues (size,
+    atmospheric fade) are weak, so they stay mild and never touch labels.
+  - Edge bundling was skipped: it bends paths and hides which edge goes where (Nguyen, Eades and Hong
+    on faithfulness; Dwyer and others on confluent drawings); fading by count and length is used.
+  - Not only colour: strong and weak differ by dash, the focus by an outline; the list of topics
+    stays for screen readers, with keyboard navigation on the canvas.
 
 ## Logo, symbol and favicon
 

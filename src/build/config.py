@@ -16,6 +16,7 @@ STYLESHEETS = (
     "about.css",
     "projects.css",
     "graph.css",
+    "graph-map.css",
     "site-header.css",
     "site-footer.css",
 )
@@ -26,6 +27,13 @@ SCRIPTS = (
     "vortex.js",
     "router.js",
     "graph.js",
+    "graph-data.js",
+    "graph-view.js",
+    "graph-input.js",
+    "graph-minimap.js",
+    "graph-draw.js",
+    "graph-labels.js",
+    "graph-projection.js",
     "screensaver.js",
 )
 
@@ -45,6 +53,9 @@ PAGES = tuple(
     key for key in ("manifesto", "projects", "about")
     if key != "projects" or PROJECTS_PAGE_ENABLED
 )
+
+# The content license (LICENSE-CONTENT), linked where the site offers its data for reuse.
+CONTENT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 
 # Profile of the person who made the logo and visual identity, linked from the footer credits.
 IDENTITY_AUTHOR_URL = "https://www.instagram.com/teeuscorreia/"

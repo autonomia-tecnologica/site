@@ -8,9 +8,9 @@
   },
   "home": {
     "hero": {
-      "title_start": "Conhecimento para",
-      "title_accent": "decidir melhor.",
-      "lead_before": "O Autonomia Tecnológica é um projeto idealizado com o seguinte fim: apresentar o uso de tecnologia, as vantagens e os riscos atrelados a ela e dar ferramentas para que cada brasileiro possa decidir qual tecnologia usar e qual não usar. Leia o",
+      "title_start": "Tecnologia sob o controle de",
+      "title_accent": "quem usa.",
+      "lead_before": "O Autonomia Tecnológica publica de graça o conhecimento que ajuda cada brasileiro a entender a tecnologia que usa, conhecer os riscos e decidir o que usar e o que não usar, sem entregar o controle em troca de conveniência. O objetivo é virar uma associação de pessoas que mudam o país por esse caminho. Leia o",
       "lead_link": "manifesto",
       "lead_after": ".",
       "substack": "Substack",
@@ -22,7 +22,7 @@
     "manifesto": "Manifesto",
     "articles": "Artigos",
     "graph": "Grafo de Conhecimento",
-    "about": "Quem somos",
+    "about": "Sobre",
     "projects": "Projetos"
   },
   "url": {
@@ -58,7 +58,7 @@
       "identity": "Logo e identidade visual por",
       "identity_name": "Mateus Correia",
       "layout": "Layout, design e desenvolvimento do site gerados por IA com supervisão de Rafael Correia",
-      "texts": "Textos escritos por humanos"
+      "texts": "Artigos escritos por humanos. Verbetes do grafo gerados por IA, com a avaliação indicada em cada um"
     }
   },
   "person": {
@@ -71,10 +71,46 @@
     "trail_filter": "Mostrar na trilha",
     "trail_filter_strong": "Só os necessários",
     "trail_filter_all": "Todos",
-    "leads_to": "Leva a",
+    "leads_to": "Apoia o estudo de",
     "refs": "Referências",
+    "ref_types": {
+      "video": "Vídeos próprios",
+      "artigo": "Artigos próprios",
+      "verbete": "Verbetes próprios",
+      "podcast": "Podcasts próprios",
+      "pagina": "Páginas do site",
+      "externo": "Fontes externas"
+    },
     "no_content": "Ainda não há conteúdo para este tópico.",
-    "canvas": "Mapa do grafo de conhecimento"
+    "canvas": "Mapa do grafo de conhecimento",
+    "intro": "Cada bloco é um assunto de tecnologia, e cada seta vai do que se estuda antes para o assunto que ele apoia; assuntos ligados ficam perto uns dos outros. Escolha um bloco para ver o que o assunto é, as referências e o que estudar antes.",
+    "legend": "Legenda do mapa",
+    "legend_strong": "Seta contínua, dependência forte: sem o assunto anterior, o aprendizado fica comprometido.",
+    "legend_weak": "Seta tracejada, dependência fraca: o assunto anterior ajuda, mas não é obrigatório.",
+    "legend_size": "Tamanho do bloco: quantos assuntos se apoiam nele, de quantos ele depende e quantas referências tem. Um bloco pequeno não é um assunto menor, só tem menos ligações no mapa por enquanto.",
+    "legend_no_refs": "Contorno tracejado: assunto ainda sem material.",
+    "data_before": "Os dados do mapa estão em",
+    "data_link": "grafo.json",
+    "data_middle": ", sob a licença",
+    "license": "CC BY 4.0",
+    "data_after": ": pode usar e adaptar, citando a fonte.",
+    "ai_pending": "Texto gerado por IA, aguardando avaliação.",
+    "ai_reviewed": "Texto gerado por IA e avaliado por Rafael Correia.",
+    "close": "Fechar",
+    "prerequisites": "Pré-requisitos diretos",
+    "tools": "Controles do mapa",
+    "search": "Buscar assunto",
+    "search_results": "Assuntos encontrados",
+    "search_count": "{count} assuntos encontrados.",
+    "search_none": "Nenhum assunto encontrado.",
+    "zoom_in": "Aproximar",
+    "zoom_out": "Afastar",
+    "rotate": "Girar",
+    "fit_all": "Ver tudo",
+    "fit_focus": "Ver vizinhança",
+    "canvas_role": "mapa navegável",
+    "keys": "Arraste para mover o mapa; com Shift, arrastar gira o mapa; use a roda do mouse ou dois dedos para aproximar. Clique num bloco ou no nome dele para abrir o assunto. No teclado: as setas passam de um assunto aos vizinhos, Enter abre o assunto, Esc fecha, + e − aproximam e afastam, R gira o mapa.",
+    "status_focus": "{title}. {before} pré-requisitos, apoia o estudo de {after}. Enter abre."
   },
   "about": {
     "photo_alt": "Rafael Correia sorrindo, com fundo roxo",
@@ -86,7 +122,7 @@
     },
     "people": {
       "rafael": {
-        "bio": "Profissional de tecnologia desde 2010 com especialização principal em Segurança de Aplicações e Segurança Ofensiva. Idealizador do Autonomia Tecnológica e apaixonado com a ideia da tecnologia voltar a ser controlada por nós e não nós controlados por ela."
+        "bio": "Rafael Correia é especialista em segurança de aplicações e arquitetura de software. Há mais de 15 anos trabalha entre times de desenvolvimento e de segurança, construindo controles que escalam: de políticas e auditoria a CI/CD, análise de composição e segurança para desenvolvimento assistido por IA. Passou por XP, Hotmart, Localiza e BMG. É idealizador do Autonomia Tecnológica, onde testa na própria rede o que defende: tecnologia sob controle de quem usa."
       }
     }
   },
@@ -118,7 +154,7 @@
         "Modelos de IA são ferramentas. Ferramentas não substituem humanos, otimizam o trabalho humano.",
         "Agentes de IA são forças computacionais que precisam de limites, e os humanos definem esses limites.",
         "Valorizamos muito qualquer trabalho feito sem IA.",
-        "Materiais produzidos e publicados por nós, visando consumo por máquina ou por outros modelos de IA, podem ser gerados por modelos de IA, desde que validados por um trabalho humano.",
+        "Materiais produzidos e publicados por nós, visando consumo por máquina, por outros modelos de IA ou como referência técnica verificável, como as descrições do Grafo de Conhecimento, podem ser gerados por modelos de IA, desde que validados por um trabalho humano e sempre identificados como gerados por IA.",
         "Antes a robustez e simplicidade, para depois a novidade. Nova tecnologia não é sinônimo de melhoria.",
         "Toda autonomia tecnológica envolve decisões. Toda decisão envolve custos, financeiros ou não. Buscamos diminuir esses custos sem ferir o resto que acreditamos.",
         "O nosso conhecimento nasce em português brasileiro: o projeto, a marca, o que publicamos. Traduções vão acontecer, não nos limitamos ao Brasil, mas primeiro tem que funcionar no Brasil."
@@ -140,8 +176,8 @@
       }
     },
     "about": {
-      "title": "Quem somos",
-      "summary": "Quem faz o Autonomia Tecnológica: Rafael Correia, profissional de tecnologia desde 2010, com foco em segurança de aplicações e segurança ofensiva."
+      "title": "Sobre",
+      "summary": "Rafael Correia é especialista em segurança de aplicações e arquitetura de software, com mais de 15 anos de experiência entre desenvolvimento e segurança. Idealizador do Autonomia Tecnológica."
     },
     "graph": {
       "title": "Grafo de Conhecimento",

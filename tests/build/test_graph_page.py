@@ -1,5 +1,5 @@
-"""The knowledge graph page: one entry per topic, the study trail, the topics that lead to it, the
-refs, the list of topics for screen readers, and the grafo: links of the text.
+"""The knowledge graph page: one entry per topic, the direct prerequisites, the topics it supports,
+the refs grouped by type, the map data, the list of topics for screen readers, and the grafo: links of the text.
 
 Each test builds a small site in a temporary folder (the templates, the i18n files and the styles
 are linked from the repository), so the repository's dist/ is never touched. A broken internal
@@ -87,12 +87,63 @@ class GraphPageTest(unittest.TestCase):
     def test_page_is_in_the_sitemap(self):
         self.assertIn("<loc>http://localhost/pt-br/grafo/</loc>", self.dist["sitemap.xml"])
 
-    def test_trail_has_the_dependencies_of_the_topic(self):
-        # Topic 2 depends weakly on 3, and 3 strongly on 4: the trail of 2 is 3 and 4.
-        entry = article_of(self.page, 2)
-        self.assertIn('<a href="#3">Cálculo</a>', entry)
-        self.assertIn('<a href="#4">Álgebra</a>', entry)
-        self.assertNotIn('href="#6"', entry)
+    def test_entry_lists_the_direct_prerequisites_with_their_strength(self):
+        # Topic 1 depends strongly on 2 and 6; 2 depends weakly on 3, and 3 strongly on 4.
+        # The page lists only the direct ones: the full trail is computed by the script.
+        strings = self.strings["graph"]
+        entry = article_of(self.page, 1)
+        self.assertIn(f'<li data-strength="strong"><a href="#2">Matriz (matemática)</a>, {strings["trail_required"]}</li>', entry)
+        self.assertIn('<a href="#6">Linux</a>', entry)
+        self.assertNotIn('href="#3"', entry)
+        weak = article_of(self.page, 2)
+        self.assertIn(f'<li data-strength="weak"><a href="#3">Cálculo</a>, {strings["trail_recommended"]}</li>', weak)
+        self.assertNotIn('href="#4"', weak)
+        self.assertNotIn("data-prerequisites", article_of(self.page, 4))
+
+    def test_map_data_is_embedded_once_with_every_topic(self):
+        blocks = re.findall(r'<script type="application/json" data-graph-map>(.*?)</script>', self.page, re.S)
+        self.assertEqual(len(blocks), 1)
+        data = json.loads(blocks[0])
+        self.assertEqual(data["id"], [1, 2, 3, 4, 5, 6])
+        self.assertEqual(len(data["edges"]) % 3, 0)
+        count = len(data["id"])
+        for position in range(0, len(data["edges"]), 3):
+            source, target, strong = data["edges"][position:position + 3]
+            self.assertTrue(0 <= source < count and 0 <= target < count)
+            self.assertIn(strong, (0, 1))
+        # The map has no levels: the ground is laid out by the links, not by depth.
+        self.assertNotIn("layer", data)
+        self.assertNotIn("layers", data)
+        places = set(zip(data["x"], data["y"]))
+        self.assertEqual(len(places), count)
+
+    def test_intro_is_above_the_map(self):
+        intro = f'<p data-graph-intro>{self.strings["graph"]["intro"]}</p>'
+        self.assertIn(intro, self.page)
+        self.assertLess(self.page.index(intro), self.page.index("<canvas"))
+        self.assertNotIn("nível", self.strings["graph"]["intro"])
+
+    def test_topics_it_supports_have_their_heading(self):
+        heading = self.strings["graph"]["leads_to"]
+        self.assertEqual(heading, "Apoia o estudo de")
+        self.assertIn(f"<h3 data-leads-to>{heading}</h3>", article_of(self.page, 6))
+        self.assertNotIn("Leva a", self.page)
+
+    def test_refs_are_grouped_under_a_heading_per_type(self):
+        entry = article_of(self.page, 1)
+        types = self.strings["graph"]["ref_types"]
+        self.assertIn(f'<h4>{types["video"]}</h4>\n<ul data-ref-type="video">', entry)
+        self.assertIn(f'<h4>{types["artigo"]}</h4>\n<ul data-ref-type="artigo">', entry)
+        self.assertEqual(types["video"], "Vídeos próprios")
+        # Never the bare type word as a heading.
+        self.assertNotIn("<h4>vídeo</h4>", self.page)
+        self.assertNotIn("<h4>artigo</h4>", self.page)
+
+    def test_ref_type_without_heading_stops_the_build(self):
+        data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        data["nodes"][0]["refs"].append({"title": "x", "link": "https://example.org/x", "type": "tipo novo"})
+        with self.assertRaisesRegex(BuildError, "graph.ref_types"):
+            build_dist(json.dumps(data))
 
     def test_topics_that_lead_to_a_topic_are_listed(self):
         self.assertIn('<a href="#1">LLM</a>', article_of(self.page, 6))
@@ -108,6 +159,25 @@ class GraphPageTest(unittest.TestCase):
         no_content = f"<p>{self.strings['graph']['no_content']}</p>"
         self.assertIn(no_content, article_of(self.page, 2))
         self.assertNotIn(no_content, article_of(self.page, 1))
+
+    def test_every_description_is_labelled_as_ai_and_not_reviewed_by_default(self):
+        pending = self.strings["graph"]["ai_pending"]
+        for node_id in range(1, 7):
+            with self.subTest(node=node_id):
+                self.assertIn(f'<p data-ai-label="pending">{pending}</p>', article_of(self.page, node_id))
+        self.assertNotIn(self.strings["graph"]["ai_reviewed"], self.page)
+
+    def test_reviewed_topic_says_who_reviewed_it(self):
+        data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        data["nodes"][0]["reviewed"] = True
+        page = build_dist(json.dumps(data))["pt-br/grafo/index.html"]
+        entry = article_of(page, data["nodes"][0]["id"])
+        self.assertIn(self.strings["graph"]["ai_reviewed"], entry)
+        self.assertNotIn(self.strings["graph"]["ai_pending"], entry)
+
+    def test_page_links_the_data_and_its_license(self):
+        self.assertIn('<a href="/pt-br/grafo/grafo.json">', self.page)
+        self.assertIn('href="https://creativecommons.org/licenses/by/4.0/" rel="license"', self.page)
 
     def test_list_has_every_topic_once_without_levels(self):
         # The list is for screen readers: one flat list of links, the independent topics included.
@@ -151,7 +221,8 @@ class GraphPageTest(unittest.TestCase):
         dist = build_dist(EMPTY_GRAPH)
         self.assertIn("pt-br/grafo/index.html", dist)
         self.assertIn("/pt-br/grafo/", dist["sitemap.xml"])
-        self.assertNotIn("<svg data-canvas", dist["pt-br/grafo/index.html"])
+        self.assertNotIn("data-graph-map", dist["pt-br/grafo/index.html"])
+        self.assertNotIn("<canvas", dist["pt-br/grafo/index.html"])
 
     def test_text_link_to_a_topic_of_an_empty_graph_stops_the_build(self):
         with self.assertRaisesRegex(BuildError, "grafo:1"):

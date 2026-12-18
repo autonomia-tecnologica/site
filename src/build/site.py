@@ -29,6 +29,7 @@ from mdit_py_plugins.footnote import footnote_plugin
 
 from .config import (
     CHANNEL_PROFILES,
+    CONTENT_LICENSE_URL,
     PAGES,
     IDENTITY_AUTHOR_URL,
     PERSON_PROFILES,
@@ -42,15 +43,12 @@ from .config import (
     STYLESHEETS,
 )
 from .content import BuildError, Entry, reading_minutes
-from .graph import EXTERNAL_LINK_PREFIX, GRAPH_RELATIVE_PATH, Graph, compute_trail, dependencies, read_graph
-from .graph_layout import LINE_HEIGHT, Layout, layout_graph
+from .graph import EXTERNAL_LINK_PREFIX, GRAPH_RELATIVE_PATH, Graph, dependencies, read_graph
+from .graph_layout import layout_graph, map_payload
 
 OUTPUT_DIR = "dist"
 # Name of the published copy of the graph data, written next to the graph page.
 GRAPH_FILE_NAME = "grafo.json"
-# Text in a graph box: inset from the left edge, and the baseline of a line inside its line height.
-TEXT_INSET = 12.0
-TEXT_BASELINE = 0.7
 SCHEMA_CONTEXT = "https://schema.org"
 STYLES_DIR = "src/styles"
 SCRIPTS_DIR = "src/scripts"
@@ -487,42 +485,6 @@ def dependents_of(graph: Graph) -> dict[int, list[int]]:
     return result
 
 
-def graph_canvas(layout: Layout, graph: Graph) -> dict:
-    """The SVG of the graph: canvas size, the topics that have an edge, and the edges.
-
-    The independent topics are not drawn; the list under the canvas names them. Text is placed in lines
-    of the layout, centred in the box. A topic with no refs gets a thin dashed border (has_refs False).
-    """
-    nodes = []
-    for placed in layout.nodes:
-        first_baseline = placed.y + (placed.height - len(placed.lines) * LINE_HEIGHT) / 2 + LINE_HEIGHT * TEXT_BASELINE
-        nodes.append({
-            "id": placed.id,
-            "title": placed.title,
-            "x": f"{placed.x:g}",
-            "y": f"{placed.y:g}",
-            "width": f"{placed.width:g}",
-            "height": f"{placed.height:g}",
-            "has_refs": bool(graph.nodes[placed.id].refs),
-            "lines": [
-                {"x": f"{placed.x + TEXT_INSET:g}", "y": f"{first_baseline + index * LINE_HEIGHT:g}", "text": line}
-                for index, line in enumerate(placed.lines)
-            ],
-        })
-    edges = [
-        {"strength": edge.strength, "d": "M" + " L".join(f"{x:g} {y:g}" for x, y in edge.points)}
-        for edge in layout.edges
-    ]
-    min_x, min_y, width, height = layout.view_box
-    return {
-        "view_box": f"{min_x:g} {min_y:g} {width:g} {height:g}",
-        "width": f"{width:g}",
-        "height": f"{height:g}",
-        "nodes": nodes,
-        "edges": edges,
-    }
-
-
 def graph_link(link: str, where: str, locale: str, routes: dict) -> tuple[str, bool]:
     """Where a ref of the graph leads, and whether it leaves the site. An internal target must exist."""
     if link.startswith(EXTERNAL_LINK_PREFIX):
@@ -535,26 +497,52 @@ def graph_link(link: str, where: str, locale: str, routes: dict) -> tuple[str, b
     return (f"{url}#{fragment}" if fragment else url), False
 
 
-def graph_nodes(graph: Graph, locale: str, routes: dict) -> list[dict]:
-    """The topics of the graph page, by id: text, study trail, topics that lead to it, and refs by type."""
+def ref_type_key(ref_type: str) -> str:
+    """The i18n key of a ref type: lower case without accents ("vídeo" -> "video")."""
+    return unicodedata.normalize("NFKD", ref_type).encode("ascii", "ignore").decode("ascii").strip().lower()
+
+
+def graph_ref_groups(refs, where: str, strings: dict, locale: str, routes: dict) -> list[dict]:
+    """The refs of a topic grouped by type, each group with its heading from graph.ref_types.
+
+    Groups follow the order of graph.ref_types in the i18n file (our own material first, external
+    sources last). A type with no heading stops the build, so a bare type word never reaches the page.
+    """
+    headings = strings.get("graph", {}).get("ref_types", {})
+    groups: dict[str, list[dict]] = {}
+    for ref in refs:
+        key = ref_type_key(ref.type)
+        if key not in headings:
+            raise BuildError(f"{where}: ref type {ref.type!r} has no heading in i18n/{locale}.json (graph.ref_types.{key})")
+        href, external = graph_link(ref.link, where, locale, routes)
+        groups.setdefault(key, []).append({"title": ref.title, "href": href, "external": external})
+    order = list(headings)
+    return [
+        {"type": key, "heading": lookup(strings, f"graph.ref_types.{key}", locale), "refs": groups[key]}
+        for key in sorted(groups, key=order.index)
+    ]
+
+
+def graph_nodes(graph: Graph, strings: dict, locale: str, routes: dict) -> list[dict]:
+    """The topics of the graph page, by id: text, direct prerequisites, the topics it supports, and refs by type.
+
+    The full study trail is not written here: its size grows with the square of the graph, so the page
+    script computes it from the map data (graph-data.js mirrors compute_trail in graph.py).
+    """
     dependents = dependents_of(graph)
     nodes = []
     for node in graph.nodes.values():
-        trail = compute_trail(graph, node.id)
-        groups: dict[str, list[dict]] = {}
-        for ref in node.refs:
-            href, external = graph_link(ref.link, f"node {node.id}", locale, routes)
-            groups.setdefault(ref.type, []).append({"title": ref.title, "href": href, "external": external})
         nodes.append({
             "id": node.id,
             "title": node.title,
             "description": node.description,
-            "trail": [
-                {"id": step, "title": graph.nodes[step].title, "required": step in trail.required}
-                for step in trail.order if step != node.id
+            "reviewed": node.reviewed,
+            "prerequisites": [
+                {"id": dep, "title": graph.nodes[dep].title, "required": dep in node.strong_dependencies}
+                for dep in sorted(set(dependencies(node)))
             ],
             "leads_to": [{"id": target, "title": graph.nodes[target].title} for target in dependents[node.id]],
-            "refs_by_type": [{"type": ref_type, "refs": refs} for ref_type, refs in groups.items()],
+            "refs_by_type": graph_ref_groups(node.refs, f"node {node.id}", strings, locale, routes),
         })
     return nodes
 
@@ -621,8 +609,7 @@ def build_site(
         add(("graph", locale, ""), f"/{slug(locale)}/{segment}/")
         for node_id in graph.nodes:
             routes[("graph", locale, str(node_id))] = f"{routes[('graph', locale, '')]}#{node_id}"
-    layout = layout_graph(graph)
-    graph_svg = graph_canvas(layout, graph)
+    graph_map = map_payload(layout_graph(graph), graph)
 
     env = Environment(
         loader=FileSystemLoader(root / "templates"),
@@ -889,8 +876,11 @@ def build_site(
             "graph.html", locale, ("graph", locale, ""), locale_tag,
             alternates=alternates("graph", ""),
             title=title,
-            canvas=graph_svg,
-            nodes=graph_nodes(graph, locale, routes),
+            graph_map=graph_map,
+            has_no_refs=any(not node.refs for node in graph.nodes.values()),
+            nodes=graph_nodes(graph, strings, locale, routes),
+            graph_data=routes[("graph", locale, "")] + GRAPH_FILE_NAME,
+            license_url=CONTENT_LICENSE_URL,
             seo=page_seo(
                 title=title,
                 description=lookup(strings, "pages.graph.summary", locale),

@@ -2,26 +2,31 @@
 {% block content %}
 <article class="prose" data-page="graph">
 <h1>{{ title }}</h1>
-{% if not nodes %}<p>{{ t("pages.graph.under_construction") }}</p>
+{% if nodes %}<p data-graph-intro>{{ t("graph.intro") }}</p>
+{% endif %}{% if not nodes %}<p>{{ t("pages.graph.under_construction") }}</p>
 {% endif %}<div data-graph>
-{% if canvas.nodes %}<div data-canvas-wrap>
-<svg data-canvas width="{{ canvas.width }}" height="{{ canvas.height }}" viewBox="{{ canvas.view_box }}" role="img" aria-label="{{ t('graph.canvas') }}">
-<defs>
-<marker id="arrow-strong" data-arrow="strong" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
-<marker id="arrow-weak" data-arrow="weak" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
-</defs>
-<g>
-{% for edge in canvas.edges %}<path data-edge="{{ edge.strength }}" d="{{ edge.d }}" marker-end="url(#arrow-{{ edge.strength }})"/>
-{% endfor %}</g>
-<g>
-{% for node in canvas.nodes %}<a href="#{{ node.id }}" data-node-link>
-<title>{{ node.title }}</title>
-<rect data-node-box data-refs="{{ 'yes' if node.has_refs else 'no' }}" x="{{ node.x }}" y="{{ node.y }}" width="{{ node.width }}" height="{{ node.height }}" rx="4"/>
-<text aria-hidden="true">{% for line in node.lines %}<tspan x="{{ line.x }}" y="{{ line.y }}">{{ line.text }}</tspan>{% endfor %}</text>
-</a>
-{% endfor %}</g>
-</svg>
+{% if nodes %}<div data-map>
+<div data-graph-tools role="group" aria-label="{{ t('graph.tools') }}" aria-controls="graph-canvas">
+<div data-graph-search role="search">
+<label for="graph-search">{{ t("graph.search") }}</label>
+<input id="graph-search" type="search" autocomplete="off" spellcheck="false" aria-describedby="graph-search-status">
+<ul data-search-results aria-label="{{ t('graph.search_results') }}" data-count="{{ t('graph.search_count') }}" data-none="{{ t('graph.search_none') }}" hidden></ul>
+<p id="graph-search-status" data-sr-only aria-live="polite"></p>
 </div>
+<button type="button" data-action="zoom-in" aria-label="{{ t('graph.zoom_in') }}" title="{{ t('graph.zoom_in') }}">+</button>
+<button type="button" data-action="zoom-out" aria-label="{{ t('graph.zoom_out') }}" title="{{ t('graph.zoom_out') }}">−</button>
+<button type="button" data-action="rotate">{{ t("graph.rotate") }}</button>
+<button type="button" data-action="fit">{{ t("graph.fit_all") }}</button>
+<button type="button" data-action="fit-focus" disabled>{{ t("graph.fit_focus") }}</button>
+</div>
+<div data-canvas-wrap>
+<canvas id="graph-canvas" data-canvas tabindex="0" role="application" aria-roledescription="{{ t('graph.canvas_role') }}" aria-label="{{ t('graph.canvas') }}" aria-describedby="graph-keys"></canvas>
+<canvas data-minimap aria-hidden="true"></canvas>
+</div>
+<p id="graph-keys" data-graph-keys>{{ t("graph.keys") }}</p>
+<p data-sr-only aria-live="polite" data-graph-status data-template-focus="{{ t('graph.status_focus') }}"></p>
+</div>
+<script type="application/json" data-graph-map>{{ graph_map|tojson }}</script>
 {% endif %}<div data-list>
 <ul>
 {% for topic in nodes %}<li><a href="#{{ topic.id }}">{{ topic.title }}</a></li>
@@ -29,41 +34,55 @@
 </ul>
 </div>
 <div data-panel>
+<a href="#" data-close>{{ t("graph.close") }}</a>
 <fieldset data-trail-filter hidden>
 <legend>{{ t("graph.trail_filter") }}</legend>
 <label><input type="radio" name="trail-filter" value="strong"> {{ t("graph.trail_filter_strong") }}</label>
 <label><input type="radio" name="trail-filter" value="all" checked> {{ t("graph.trail_filter_all") }}</label>
 </fieldset>
+<template data-trail-template><div data-trail-block>
+<h3>{{ t("graph.trail") }}</h3>
+<ol data-trail></ol>
+</div></template>
+<template data-trail-step><li><a href="#"></a>, <span data-required>{{ t("graph.trail_required") }}</span><span data-recommended>{{ t("graph.trail_recommended") }}</span></li></template>
 {% for node in nodes %}<article id="{{ node.id }}" data-node>
 <h2>{{ node.title }}</h2>
 <p>{{ node.description }}</p>
-{% if node.trail %}<div data-trail-block>
-<h3>{{ t("graph.trail") }}</h3>
-<ol data-trail>
-{% for step in node.trail %}<li data-strength="{{ 'strong' if step.required else 'weak' }}"><a href="#{{ step.id }}">{{ step.title }}</a>, {% if step.required %}{{ t("graph.trail_required") }}{% else %}{{ t("graph.trail_recommended") }}{% endif %}</li>
-{% endfor %}
-</ol>
-</div>
-{% endif %}
-{% if node.leads_to %}<h3>{{ t("graph.leads_to") }}</h3>
-<ul>
-{% for target in node.leads_to %}<li><a href="#{{ target.id }}">{{ target.title }}</a></li>
-{% endfor %}
-</ul>
-{% endif %}
+<p data-ai-label="{{ 'reviewed' if node.reviewed else 'pending' }}">{% if node.reviewed %}{{ t("graph.ai_reviewed") }}{% else %}{{ t("graph.ai_pending") }}{% endif %}</p>
 <h3>{{ t("graph.refs") }}</h3>
-{% if node.refs_by_type %}{% for group in node.refs_by_type %}<h4>{{ group.type }}</h4>
-<ul>
+{% if node.refs_by_type %}{% for group in node.refs_by_type %}<h4>{{ group.heading }}</h4>
+<ul data-ref-type="{{ group.type }}">
 {% for ref in group.refs %}<li><a href="{{ ref.href }}"{% if ref.external %} target="_blank" rel="noopener"{% endif %}>{{ ref.title }}{% if ref.external %}<span data-sr-only>, {{ t("ui.new_tab") }}</span>{% endif %}</a></li>
 {% endfor %}
 </ul>
 {% endfor %}{% else %}<p>{{ t("graph.no_content") }}</p>
 {% endif %}
+{% if node.prerequisites %}<h3>{{ t("graph.prerequisites") }}</h3>
+<ul data-prerequisites>
+{% for step in node.prerequisites %}<li data-strength="{{ 'strong' if step.required else 'weak' }}"><a href="#{{ step.id }}">{{ step.title }}</a>, {% if step.required %}{{ t("graph.trail_required") }}{% else %}{{ t("graph.trail_recommended") }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% if node.leads_to %}<h3 data-leads-to>{{ t("graph.leads_to") }}</h3>
+<ul>
+{% for target in node.leads_to %}<li><a href="#{{ target.id }}">{{ target.title }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
 </article>
 {% endfor %}
 </div>
 </div>
-</article>
+{% if nodes %}<div data-graph-help>
+<ul data-legend aria-label="{{ t('graph.legend') }}">
+<li><svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true" focusable="false"><path data-edge="strong" d="M2 6 L38 6"/><path data-arrow="strong" d="M36 1 L46 6 L36 11 Z"/></svg>{{ t("graph.legend_strong") }}</li>
+<li><svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true" focusable="false"><path data-edge="weak" d="M2 6 L38 6"/><path data-arrow="weak" d="M36 1 L46 6 L36 11 Z"/></svg>{{ t("graph.legend_weak") }}</li>
+<li><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true" focusable="false"><path data-legend-block="side" d="M4 11 L9 14 L9 20 L4 17 Z M9 14 L14 11 L14 17 L9 20 Z"/><path data-legend-block="top" d="M4 11 L9 8 L14 11 L9 14 Z"/><path data-legend-block="side" d="M24 8 L32 12.5 L32 22 L24 17.5 Z M32 12.5 L40 8 L40 17.5 L32 22 Z"/><path data-legend-block="top" d="M24 8 L32 3.5 L40 8 L32 12.5 Z"/></svg>{{ t("graph.legend_size") }}</li>
+{% if has_no_refs %}<li><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true" focusable="false"><path data-legend-block="top" data-refs="no" d="M16 12 L24 8 L32 12 L24 16 Z"/></svg>{{ t("graph.legend_no_refs") }}</li>
+{% endif %}</ul>
+</div>
+<p data-graph-data>{{ t("graph.data_before") }} <a href="{{ graph_data }}">{{ t("graph.data_link") }}</a>{{ t("graph.data_middle") }} <a href="{{ license_url }}" rel="license">{{ t("graph.license") }}</a>{{ t("graph.data_after") }}</p>
+{% endif %}</article>
 {% endblock %}
-{% block scripts %}<script src="/scripts/graph.js" defer></script>
+{% block scripts %}<script type="module" src="/scripts/graph.js"></script>
 {% endblock %}

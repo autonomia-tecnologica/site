@@ -55,9 +55,20 @@ class ValidGraphTest(unittest.TestCase):
         graph = parse_graph(graph_of(), ARTICLE_IDS, PAGE_KEYS)
         self.assertEqual(graph.nodes, {})
 
-    def test_repository_graph_is_valid_and_empty(self):
+    def test_repository_graph_is_valid_with_no_isolated_topic(self):
         graph = read_graph(REPO / GRAPH_RELATIVE_PATH, set(), set())
-        self.assertEqual(graph.nodes, {})
+        linked = {d for n in graph.nodes.values() for d in n.strong_dependencies + n.weak_dependencies}
+        linked |= {n.id for n in graph.nodes.values() if n.strong_dependencies or n.weak_dependencies}
+        self.assertEqual(set(graph.nodes) - linked, set())
+
+    def test_reviewed_is_false_when_missing(self):
+        graph = parse_graph(graph_of(node(1)), ARTICLE_IDS, PAGE_KEYS)
+        self.assertFalse(graph.nodes[1].reviewed)
+
+    def test_reviewed_true_is_read(self):
+        graph = parse_graph(graph_of(node(1, reviewed=True)), ARTICLE_IDS, PAGE_KEYS)
+        self.assertTrue(graph.nodes[1].reviewed)
+
 
     def test_domain_is_allowed_and_ignored(self):
         graph = parse_graph(graph_of(node(1, domain=["agent", 1])), ARTICLE_IDS, PAGE_KEYS)
@@ -125,6 +136,9 @@ class InvalidGraphTest(unittest.TestCase):
             with self.subTest(link=link):
                 data = graph_of(node(1, refs=[{"title": "x", "link": link, "type": "site"}]))
                 self.assertProblem(data, "must be artigo:<id>, pagina:<key> or an address starting with https://")
+
+    def test_reviewed_must_be_a_boolean(self):
+        self.assertProblem(graph_of(node(1, reviewed="yes")), "reviewed must be true or false")
 
     def test_unknown_key_is_an_error(self):
         self.assertProblem(graph_of(node(1, colour="red")), "unknown key 'colour'")

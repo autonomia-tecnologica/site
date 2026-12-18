@@ -7,6 +7,8 @@ the strong closure is required, the rest of the closure is recommended.
 
 parse_graph and the trail functions are pure. read_graph only reads the file and then
 calls parse_graph. Keys the site does not read (domain, used by the AT system) are allowed.
+The optional `reviewed` flag says whether Rafael has evaluated the AI-generated description; it is
+false when absent, and the page labels the description by it.
 """
 
 import heapq
@@ -21,7 +23,8 @@ GRAPH_RELATIVE_PATH = "content/graph/grafo.json"
 IGNORED_NODE_KEYS = frozenset({"domain"})
 TOP_LEVEL_KEYS = frozenset({"version", "nodes"})
 REQUIRED_NODE_KEYS = frozenset({"id", "title", "description", "status", "refs", "strong_dependencies", "weak_dependencies"})
-NODE_KEYS = REQUIRED_NODE_KEYS | IGNORED_NODE_KEYS
+OPTIONAL_NODE_KEYS = frozenset({"reviewed"})
+NODE_KEYS = REQUIRED_NODE_KEYS | OPTIONAL_NODE_KEYS | IGNORED_NODE_KEYS
 REF_KEYS = frozenset({"title", "link", "type"})
 # Internal links of refs use the short-link kinds of the articles and pages (see site.py).
 # They are repeated here so that this module does not depend on the site builder.
@@ -54,6 +57,7 @@ class Node:
     refs: tuple[Ref, ...]
     strong_dependencies: tuple[int, ...]
     weak_dependencies: tuple[int, ...]
+    reviewed: bool = False  # Rafael has evaluated the AI-generated description
 
 
 @dataclass(frozen=True)
@@ -149,6 +153,7 @@ def parse_node(raw: object, index: int, article_ids: set[str], page_keys: set[st
         refs=refs,
         strong_dependencies=parse_ids(raw, "strong_dependencies", where, problems),
         weak_dependencies=parse_ids(raw, "weak_dependencies", where, problems),
+        reviewed=parse_flag(raw, "reviewed", where, problems),
     )
 
 
@@ -299,6 +304,15 @@ def text_field(raw: dict, key: str, where: str, problems: list[str]) -> str:
     if key in raw:
         problems.append(f"{where}: {key} must be non-empty text")
     return ""
+
+
+def parse_flag(raw: dict, key: str, where: str, problems: list[str]) -> bool:
+    """A boolean key; false when it is missing."""
+    value = raw.get(key, False)
+    if type(value) is bool:
+        return value
+    problems.append(f"{where}: {key} must be true or false, got {value!r}")
+    return False
 
 
 def parse_ids(raw: dict, key: str, where: str, problems: list[str]) -> tuple[int, ...]:

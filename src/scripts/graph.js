@@ -1,342 +1,385 @@
 /*
- * Knowledge graph page: a topic opens without the jump of the fragment, the URL keeps the history,
- * the study trail is marked on the canvas with its order, and the focus follows the topic.
- * On a touch screen one finger pans the canvas and two fingers zoom it; the open topic's node is
- * scrolled above the bottom sheet. Without this script the page works by the fragment alone (see graph.css).
- * Nothing is stored in the browser: nodeState() is the extension point for the next version.
+ * Knowledge graph page: wires the isometric map (graph-view.js) to the topic panel, the URL, the
+ * keyboard, the search and the tool buttons.
+ *
+ * A topic is focused (highlighted on the map with its prerequisites and the topics it leads to)
+ * or open (focused, with its text in the panel and its study trail numbered on the map). A tap,
+ * Enter, a search result or a link opens it, with pushState, so the URL can be shared. Without this
+ * script the page works by the fragment alone (see graph.css), and the list of topics is the index.
+ * Nothing is stored in the browser.
  */
-(function () {
-  "use strict";
 
-  var SVG_NS = "http://www.w3.org/2000/svg";
-  var BADGE_RADIUS = 9;
-  var MAX_ZOOM = 3;
-  var ARROW_STEPS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-  var graph = document.querySelector("[data-graph]");
-  if (!graph) { return; }
+import { eachNeighbour, parseGraph, search, studyTrail } from "./graph-data.js";
+import { attachPointer } from "./graph-input.js";
+import { MiniMap } from "./graph-minimap.js";
+import { MapView } from "./graph-view.js";
 
-  var canvas = graph.querySelector("[data-canvas]");
-  var canvasWrap = graph.querySelector("[data-canvas-wrap]");
-  var baseWidth = canvas ? Number(canvas.getAttribute("width")) : 0;
-  var baseHeight = canvas ? Number(canvas.getAttribute("height")) : 0;
-  var zoom = 1;
+const SEARCH_LIMIT = 8;
+const ZOOM_STEP = 1.4;
+const ARROWS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
-  // The touch pointers on the canvas (id to last position) and the distance between two of them.
-  var touches = {};
-  var pinchDistance = 0;
+const root = document.querySelector("[data-graph]");
+const source = root && root.querySelector("[data-graph-map]");
+if (root && source) { start(root, parseGraph(JSON.parse(source.textContent))); }
 
-  // The link that opened the open topic: Esc gives the focus back to it.
-  var opener = null;
+function start(root, graph) {
+  const canvas = root.querySelector("[data-canvas]");
+  const wrap = root.querySelector("[data-canvas-wrap]");
+  const panel = root.querySelector("[data-panel]");
+  const status = root.querySelector("[data-graph-status]");
+  const trailFilter = root.querySelector("[data-trail-filter]");
+  const fitFocus = root.querySelector("[data-action='fit-focus']");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const minimapCanvas = root.querySelector("[data-minimap]");
+  let minimap = null;
+  const view = new MapView(canvas, graph, { reduced, onFrame: () => { if (minimap) { minimap.draw(); } } });
+  minimap = new MiniMap(minimapCanvas, view);
+  canvas.mapView = view; // read by the browser tests
+  let opener = null; // what opened the open topic: Esc gives the focus back to it
+  let trailMode = checkedTrailMode();
+  let sized = false;
 
-  // The trail filter: "strong" shows only the required steps, "all" every step. Kept in memory only.
-  var trailFilter = graph.querySelector("[data-trail-filter]");
-  var trailMode = "all";
+  // --- topics and the panel ---------------------------------------------------------------
 
-  // Extension point of the next version (the reader's progress per topic). Nothing is stored yet.
-  function nodeState(id) {
-    return null;
+  function articleOf(index) { return document.getElementById(String(graph.ids[index])); }
+
+  function openArticle() { return panel.querySelector("article[data-node][data-current]"); }
+
+  function indexFromHash(hash) {
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (error) { return -1; }
+    const index = graph.indexOf.get(id);
+    return index === undefined ? -1 : index;
   }
 
-  function openTopic() {
-    return graph.querySelector("article[data-node][data-current]");
-  }
-
-  function topicFor(id) {
-    var element = document.getElementById(id);
-    return element && graph.contains(element) && element.matches("article[data-node]") ? element : null;
-  }
-
-  function topicFromHash(hash) {
-    var id;
-    try { id = decodeURIComponent(hash.slice(1)); } catch (error) { return null; }
-    return id ? topicFor(id) : null;
-  }
-
-  function linksTo(id) {
-    var anchors = graph.querySelectorAll("a");
-    var found = [];
-    for (var i = 0; i < anchors.length; i++) {
-      if (anchors[i].getAttribute("href") === "#" + id) { found.push(anchors[i]); }
+  // The study trail is computed here, from the map data, and written into the topic once.
+  function ensureTrail(article, index) {
+    if (article.hasAttribute("data-trail-ready")) { return; }
+    article.setAttribute("data-trail-ready", "");
+    const steps = studyTrail(graph, index);
+    if (!steps.length) { return; }
+    const block = panel.querySelector("[data-trail-template]").content.firstElementChild.cloneNode(true);
+    const list = block.querySelector("ol");
+    const stepTemplate = panel.querySelector("[data-trail-step]").content.firstElementChild;
+    for (const step of steps) {
+      const item = stepTemplate.cloneNode(true);
+      item.setAttribute("data-strength", step.required ? "strong" : "weak");
+      item.querySelector(step.required ? "[data-recommended]" : "[data-required]").remove();
+      const link = item.querySelector("a");
+      link.href = "#" + graph.ids[step.index];
+      link.textContent = graph.titles[step.index];
+      list.appendChild(item);
     }
-    return found;
+    const leadsTo = article.querySelector("[data-leads-to]");
+    article.insertBefore(block, leadsTo);
   }
 
-  function nodeLinks() {
-    return Array.prototype.slice.call(graph.querySelectorAll("[data-node-link]"));
-  }
-
-  // The box of the topic's node on the canvas, or null when there is none.
-  function canvasBox(id) {
-    var links = nodeLinks();
-    for (var i = 0; i < links.length; i++) {
-      if (links[i].getAttribute("href") === "#" + id) { return links[i].querySelector("[data-node-box]"); }
+  // The filter hides the recommended steps (and the whole trail when none is required);
+  // the map numbers the steps that are shown, in the same order.
+  function applyTrail(article) {
+    const block = article.querySelector("[data-trail-block]");
+    if (trailFilter) { trailFilter.hidden = !block; }
+    if (!block) { view.setTrail([]); return; }
+    const marks = [];
+    let number = 0;
+    for (const item of block.querySelectorAll("ol[data-trail] > li")) {
+      const hide = trailMode === "strong" && item.getAttribute("data-strength") !== "strong";
+      item.hidden = hide;
+      if (hide) { continue; }
+      number++;
+      marks.push({ index: indexFromHash(item.querySelector("a").getAttribute("href")), number });
     }
-    return null;
+    block.hidden = number === 0;
+    view.setTrail(marks);
   }
 
-  // Below 780 px the open topic is a bottom sheet over the page. Its node must not stay under the
-  // sheet: the canvas scrolls sideways to it and the page scrolls down to it, into the space above the sheet.
-  function revealNode(topic) {
-    var panel = graph.querySelector("[data-panel]");
-    var box = canvasBox(topic.id);
-    if (!box || !panel || !canvasWrap || canvasWrap.getClientRects().length === 0) { return; }
-    if (getComputedStyle(panel).position !== "fixed") { return; }
+  // Below 780 px the panel is a bottom sheet over the map: the map keeps its centre above it.
+  function sheetOverlap() {
+    if (getComputedStyle(panel).position !== "fixed") { return 0; }
+    const map = canvas.getBoundingClientRect();
+    return Math.max(0, map.bottom - panel.getBoundingClientRect().top);
+  }
 
-    var wrap = canvasWrap.getBoundingClientRect();
-    var rect = box.getBoundingClientRect();
-    if (rect.left < wrap.left || rect.right > wrap.right) {
-      canvasWrap.scrollLeft += rect.left + rect.width / 2 - (wrap.left + canvasWrap.clientWidth / 2);
+  function nodeVisible(index) {
+    const point = view.screenOf(index);
+    return point.x > 24 && point.x < view.width - 24 && point.y > 24 && point.y < view.viewHeight() - 24;
+  }
+
+  function focusTopic(index, options) {
+    view.setFocus(index);
+    fitFocus.disabled = index < 0;
+    if (index < 0) { status.textContent = ""; return; }
+    const before = graph.before.start[index + 1] - graph.before.start[index];
+    const after = graph.after.start[index + 1] - graph.after.start[index];
+    status.textContent = status.getAttribute("data-template-focus")
+      .replace("{title}", graph.titles[index]).replace("{before}", before).replace("{after}", after);
+    if (options.fly || !nodeVisible(index)) { view.showNode(index, options.animate !== false, neighbourhood(index)); }
+  }
+
+  function open(index, options) {
+    const article = articleOf(index);
+    if (!article) { return; }
+    const current = openArticle();
+    if (current && current !== article) { current.removeAttribute("data-current"); }
+    ensureTrail(article, index);
+    article.setAttribute("data-current", "");
+    applyTrail(article);
+    if (options.opener) { opener = options.opener; }
+    if (options.push && window.location.hash !== "#" + graph.ids[index]) {
+      window.history.pushState(null, "", "#" + graph.ids[index]);
     }
-    rect = box.getBoundingClientRect();
-    var sheetTop = panel.getBoundingClientRect().top;
-    if (rect.top < 0 || rect.bottom > sheetTop) {
-      window.scrollBy(0, rect.top + rect.height / 2 - sheetTop / 2);
+    // On a phone the sheet covers the lower half: the map moves to the top of the screen first.
+    if (getComputedStyle(panel).position === "fixed" && wrap.getBoundingClientRect().top > 8) {
+      wrap.scrollIntoView({ block: "start" });
     }
-  }
-
-  // Touch only: one finger pans, and the canvas scrolls by the page's own position for vertical moves.
-  function panCanvas(dx, dy) {
-    canvasWrap.scrollLeft -= dx;
-    window.scrollBy(0, -dy);
-  }
-
-  // Zooms to the next factor (between 1 and MAX_ZOOM), keeping the point (x, y) under the fingers.
-  function zoomCanvas(next, x, y) {
-    next = Math.min(MAX_ZOOM, Math.max(1, next));
-    if (next === zoom) { return; }
-    var before = canvas.getBoundingClientRect();
-    var fx = (x - before.left) / before.width;
-    var fy = (y - before.top) / before.height;
-    zoom = next;
-    canvas.setAttribute("width", String(baseWidth * zoom));
-    canvas.setAttribute("height", String(baseHeight * zoom));
-    var after = canvas.getBoundingClientRect();
-    canvasWrap.scrollLeft += after.left + fx * after.width - x;
-    window.scrollBy(0, after.top + fy * after.height - y);
-  }
-
-  function touchList() {
-    return Object.keys(touches).map(function (id) { return touches[id]; });
-  }
-
-  function clearTrail() {
-    var marked = graph.querySelectorAll("[data-node-link][data-trail]");
-    for (var i = 0; i < marked.length; i++) { marked[i].removeAttribute("data-trail"); }
-    var badges = graph.querySelectorAll("[data-trail-badge]");
-    for (var j = 0; j < badges.length; j++) { badges[j].remove(); }
-  }
-
-  function drawBadge(node, order) {
-    var box = node.querySelector("[data-node-box]");
-    var x = Number(box.getAttribute("x"));
-    var y = Number(box.getAttribute("y"));
-
-    var dot = document.createElementNS(SVG_NS, "circle");
-    dot.setAttribute("data-trail-badge", "dot");
-    dot.setAttribute("cx", String(x));
-    dot.setAttribute("cy", String(y));
-    dot.setAttribute("r", String(BADGE_RADIUS));
-
-    var label = document.createElementNS(SVG_NS, "text");
-    label.setAttribute("data-trail-badge", "label");
-    label.setAttribute("x", String(x));
-    label.setAttribute("y", String(y));
-    label.setAttribute("text-anchor", "middle");
-    label.setAttribute("dominant-baseline", "central");
-    label.setAttribute("aria-hidden", "true");
-    label.textContent = String(order);
-
-    node.appendChild(dot);
-    node.appendChild(label);
-  }
-
-  // The filter hides the weak steps of the trail (and the whole trail when none is required).
-  function applyTrail(topic) {
-    var block = topic.querySelector("[data-trail-block]");
-    if (!block) { return; }
-    var steps = block.querySelectorAll("ol[data-trail] > li");
-    var shown = 0;
-    for (var i = 0; i < steps.length; i++) {
-      if (trailMode === "strong" && steps[i].getAttribute("data-strength") !== "strong") {
-        steps[i].setAttribute("hidden", "");
-      } else {
-        steps[i].removeAttribute("hidden");
-        shown++;
-      }
-    }
-    if (shown > 0) { block.removeAttribute("hidden"); } else { block.setAttribute("hidden", ""); }
-  }
-
-  // The filter is offered only when the open topic has a trail.
-  function showTrailFilter(topic) {
-    if (!trailFilter) { return; }
-    if (topic.querySelector("[data-trail-block]")) { trailFilter.removeAttribute("hidden"); } else { trailFilter.setAttribute("hidden", ""); }
-  }
-
-  // The trail is read from the list of the topic: its order is the order of the badges.
-  // Hidden steps get no badge, so the numbers follow the steps that are shown.
-  function markTrail(topic) {
-    clearTrail();
-    var steps = topic.querySelectorAll("ol[data-trail] > li");
-    var nodes = nodeLinks();
-    var order = 0;
-    for (var i = 0; i < steps.length; i++) {
-      if (steps[i].hidden) { continue; }
-      var link = steps[i].querySelector("a[href^='#']");
-      if (!link) { continue; }
-      order++;
-      for (var j = 0; j < nodes.length; j++) {
-        if (nodes[j].getAttribute("href") === link.getAttribute("href")) {
-          nodes[j].setAttribute("data-trail", String(order));
-          drawBadge(nodes[j], order);
-          break;
-        }
-      }
-    }
-  }
-
-  function open(topic, options) {
-    var current = openTopic();
-    if (current && current !== topic) { current.removeAttribute("data-current"); }
-    topic.setAttribute("data-current", "");
-    var state = nodeState(topic.id);
-    if (state !== null) { topic.setAttribute("data-state", state); }
-    showTrailFilter(topic);
-    applyTrail(topic);
-    markTrail(topic);
-    if (options.link) { opener = options.link; }
-    if (options.push && window.location.hash !== "#" + topic.id) {
-      window.history.pushState(null, "", "#" + topic.id);
-    }
-    revealNode(topic);
+    view.setInsetBottom(sheetOverlap());
+    focusTopic(index, { fly: options.fly, animate: options.animate });
     if (options.focus) {
-      var title = topic.querySelector("h2");
+      const title = article.querySelector("h2");
       title.setAttribute("tabindex", "-1");
       title.focus({ preventScroll: true });
     }
   }
 
   function close(options) {
-    var current = openTopic();
+    const current = openArticle();
     if (!current) { return; }
     current.removeAttribute("data-current");
-    clearTrail();
+    if (trailFilter) { trailFilter.hidden = true; }
+    view.setTrail([]);
+    view.setInsetBottom(0);
     if (options.push && window.location.hash) {
       window.history.pushState(null, "", window.location.pathname + window.location.search);
     }
   }
 
-  // The link of the topic that is showing: the one that opened it, else the canvas or the list link.
-  function returnFocus(id) {
-    var candidates = linksTo(id);
-    if (opener && candidates.indexOf(opener) !== -1) { candidates.unshift(opener); }
-    for (var i = 0; i < candidates.length; i++) {
-      if (candidates[i].getClientRects().length > 0) {
-        candidates[i].focus({ preventScroll: true });
-        return;
-      }
-    }
+  function closeAndReturn() {
+    const current = openArticle();
+    if (!current) { return false; }
+    close({ push: true });
+    const back = opener && opener.isConnected && opener.getClientRects().length ? opener : canvas;
+    back.focus({ preventScroll: true });
+    return true;
   }
 
-  graph.addEventListener("click", function (event) {
+  // --- links, history and keys ------------------------------------------------------------
+
+  root.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { return; }
-    var link = event.target.closest ? event.target.closest("a[href^='#']") : null;
-    if (!link || !graph.contains(link)) { return; }
-    var topic = topicFromHash(link.getAttribute("href"));
-    if (!topic) { return; }
+    const link = event.target.closest ? event.target.closest("a[href^='#']") : null;
+    if (!link || !root.contains(link)) { return; }
     event.preventDefault();
-    open(topic, { push: true, focus: true, link: link });
+    if (link.hasAttribute("data-close")) { closeAndReturn(); return; }
+    const index = indexFromHash(link.getAttribute("href"));
+    if (index >= 0) { open(index, { push: true, focus: true, opener: link, fly: true }); }
   });
 
-  graph.addEventListener("keydown", function (event) {
-    var step = ARROW_STEPS[event.key];
-    if (!step || !event.target.matches || !event.target.matches("[data-node-link]")) { return; }
-    var links = nodeLinks();
-    var next = links[links.indexOf(event.target) + step];
-    if (!next) { return; }
-    event.preventDefault();
-    next.focus();
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape") { return; }
-    var current = openTopic();
-    if (!current) { return; }
-    var id = current.id;
-    close({ push: true });
-    returnFocus(id);
-  });
-
-  // Back and forward: the URL decides which topic is open. Focus moves only if it was inside the topic.
-  window.addEventListener("popstate", function () {
-    var current = openTopic();
-    var inside = current !== null && current.contains(document.activeElement);
-    var topic = topicFromHash(window.location.hash);
-    if (topic) {
-      open(topic, { push: false, focus: inside });
+  window.addEventListener("popstate", () => {
+    const current = openArticle();
+    const inside = current !== null && current.contains(document.activeElement);
+    const index = indexFromHash(window.location.hash);
+    if (index >= 0) {
+      open(index, { push: false, focus: inside, fly: true });
     } else {
       close({ push: false });
-      if (current && inside) { returnFocus(current.id); }
+      if (inside) { canvas.focus({ preventScroll: true }); }
     }
   });
 
-  // The checked radio is read, not assumed: browsers restore form state on back and reload.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") { return; }
+    if (closeAndReturn()) { return; }
+    if (view.focus >= 0 && (document.activeElement === canvas || !document.activeElement || document.activeElement === document.body)) {
+      focusTopic(-1, {});
+    }
+  });
+
+  // The neighbour whose block lies closest to the direction of the arrow; with no neighbour that
+  // way, the closest topic on screen that way. With nothing focused, the topic nearest the centre.
+  function step(direction) {
+    const from = view.focus;
+    if (from < 0) {
+      let best = -1; let bestDistance = Infinity;
+      for (let i = 0; i < graph.count; i++) {
+        const point = view.screenOf(i);
+        const distance = Math.hypot(point.x - view.width / 2, point.y - view.viewHeight() / 2);
+        if (distance < bestDistance) { bestDistance = distance; best = i; }
+      }
+      return best;
+    }
+    const origin = view.screenOf(from);
+    const score = (i) => {
+      const point = view.screenOf(i);
+      const dx = point.x - origin.x; const dy = point.y - origin.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const cos = (dx * direction[0] + dy * direction[1]) / distance;
+      return cos < 0.35 ? Infinity : distance * (2 - cos);
+    };
+    let best = -1; let bestScore = Infinity;
+    eachNeighbour(graph, from, (other) => {
+      const value = score(other);
+      if (value < bestScore) { bestScore = value; best = other; }
+    });
+    if (best >= 0) { return best; }
+    for (let i = 0; i < graph.count; i++) {
+      if (i === from || !view.onScreen(i)) { continue; }
+      const value = score(i);
+      if (value < bestScore) { bestScore = value; best = i; }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) { return; }
+    const direction = ARROWS[event.key];
+    if (direction) {
+      event.preventDefault();
+      const next = step(direction);
+      if (next < 0) { return; }
+      if (openArticle()) { open(next, { push: true, focus: false, opener: canvas }); } else { focusTopic(next, {}); }
+      return;
+    }
+    if (event.key === "Enter" && view.focus >= 0) {
+      event.preventDefault();
+      open(view.focus, { push: true, focus: true, opener: canvas });
+    } else if (event.key === "+" || event.key === "=") {
+      event.preventDefault(); view.zoomBy(ZOOM_STEP);
+    } else if (event.key === "-" || event.key === "_") {
+      event.preventDefault(); view.zoomBy(1 / ZOOM_STEP);
+    } else if (event.key === "r" || event.key === "R") {
+      event.preventDefault(); view.rotate(event.shiftKey ? -1 : 1);
+    }
+  });
+
+  attachPointer(canvas, view, {
+    tap(index) {
+      if (index >= 0) { open(index, { push: true, focus: false, opener: canvas }); }
+    },
+  });
+
+  // --- tools ------------------------------------------------------------------------------
+
+  function neighbourhood(index) {
+    const set = [index];
+    eachNeighbour(graph, index, (other) => set.push(other));
+    return set;
+  }
+
+  root.querySelector("[data-graph-tools]").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) { return; }
+    const action = button.getAttribute("data-action");
+    if (action === "zoom-in") { view.zoomBy(ZOOM_STEP); }
+    if (action === "zoom-out") { view.zoomBy(1 / ZOOM_STEP); }
+    if (action === "rotate") { view.rotate(1); }
+    if (action === "fit") { view.fitAll(true); }
+    if (action === "fit-focus" && view.focus >= 0) { view.fitIndices(neighbourhood(view.focus), true); }
+  });
+
+  // Search by title: up to SEARCH_LIMIT results as buttons; Enter takes the first.
+  const input = root.querySelector("#graph-search");
+  const results = root.querySelector("[data-search-results]");
+  const searchStatus = root.querySelector("#graph-search-status");
+  const messages = { count: results.getAttribute("data-count"), none: results.getAttribute("data-none") };
+
+  function showResults() {
+    const found = search(graph, input.value, SEARCH_LIMIT);
+    results.replaceChildren();
+    for (const index of found.items) {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-index", String(index));
+      button.textContent = graph.titles[index];
+      item.appendChild(button);
+      results.appendChild(item);
+    }
+    results.hidden = found.items.length === 0;
+    const query = input.value.trim();
+    searchStatus.textContent = !query ? "" : found.total ? messages.count.replace("{count}", found.total) : messages.none;
+    return found.items;
+  }
+
+  function choose(index) {
+    results.hidden = true;
+    open(index, { push: true, focus: true, opener: input, fly: true });
+  }
+
+  input.addEventListener("input", showResults);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const items = showResults();
+      if (items.length) { choose(items[0]); }
+    } else if (event.key === "ArrowDown" && !results.hidden) {
+      event.preventDefault();
+      results.querySelector("button").focus();
+    } else if (event.key === "Escape" && !results.hidden) {
+      event.stopPropagation();
+      results.hidden = true;
+    }
+  });
+  results.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-index]");
+    if (button) { choose(Number(button.getAttribute("data-index"))); }
+  });
+  results.addEventListener("keydown", (event) => {
+    const buttons = [...results.querySelectorAll("button")];
+    const at = buttons.indexOf(document.activeElement);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const next = at + (event.key === "ArrowDown" ? 1 : -1);
+      if (next < 0) { input.focus(); } else if (next < buttons.length) { buttons[next].focus(); }
+    } else if (event.key === "Escape") {
+      event.stopPropagation();
+      results.hidden = true;
+      input.focus();
+    }
+  });
+
+  // --- trail filter, scheme, size ---------------------------------------------------------
+
   function checkedTrailMode() {
-    var checked = trailFilter ? trailFilter.querySelector("input:checked") : null;
+    const checked = trailFilter ? trailFilter.querySelector("input:checked") : null;
     return checked ? checked.value : "all";
   }
 
   if (trailFilter) {
-    trailFilter.addEventListener("change", function () {
+    trailFilter.addEventListener("change", () => {
       trailMode = checkedTrailMode();
-      var current = openTopic();
-      if (current) {
-        applyTrail(current);
-        markTrail(current);
-      }
+      const current = openArticle();
+      if (current) { applyTrail(current); }
     });
   }
 
-  if (canvas && canvasWrap) {
-    canvasWrap.addEventListener("pointerdown", function (event) {
-      if (event.pointerType !== "touch") { return; }
-      touches[event.pointerId] = { x: event.clientX, y: event.clientY };
-      var active = touchList();
-      if (active.length === 2) { pinchDistance = Math.hypot(active[0].x - active[1].x, active[0].y - active[1].y); }
-    });
+  const refreshColors = () => { view.readColors(); minimap.invalidate(); };
+  new MutationObserver(refreshColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refreshColors);
 
-    // Move and release are read on the document: a pointer that leaves the canvas keeps its gesture.
-    document.addEventListener("pointermove", function (event) {
-      var point = touches[event.pointerId];
-      if (!point) { return; }
-      var previousX = point.x;
-      var previousY = point.y;
-      point.x = event.clientX;
-      point.y = event.clientY;
-      var active = touchList();
-      if (active.length === 1) {
-        panCanvas(point.x - previousX, point.y - previousY);
-      } else if (active.length === 2) {
-        var distance = Math.hypot(active[0].x - active[1].x, active[0].y - active[1].y);
-        if (pinchDistance > 0 && distance > 0) {
-          zoomCanvas(zoom * distance / pinchDistance,
-            (active[0].x + active[1].x) / 2, (active[0].y + active[1].y) / 2);
-        }
-        pinchDistance = distance;
-      }
-    });
-
-    var release = function (event) {
-      if (!touches[event.pointerId]) { return; }
-      delete touches[event.pointerId];
-      pinchDistance = 0;
-    };
-    document.addEventListener("pointerup", release);
-    document.addEventListener("pointercancel", release);
+  // Labels keep clear of the mini-map, which sits over the corner of the map.
+  function placeObstacles() {
+    const map = canvas.getBoundingClientRect();
+    const hidden = minimapCanvas.hidden;
+    minimapCanvas.hidden = false;
+    const mini = minimapCanvas.getBoundingClientRect();
+    minimapCanvas.hidden = hidden;
+    view.obstacles = mini.width ? [{ x: mini.left - map.left - 4, y: mini.top - map.top - 4, w: mini.width + 8, h: mini.height + 8 }] : [];
   }
 
-  graph.setAttribute("data-js", "");
-  trailMode = checkedTrailMode();
-  var initial = topicFromHash(window.location.hash);
-  if (initial) { open(initial, { push: false, focus: false }); }
-})();
+  new ResizeObserver(() => {
+    const rect = wrap.getBoundingClientRect();
+    view.resize(rect.width, rect.height);
+    placeObstacles();
+    if (sized) { view.setInsetBottom(openArticle() ? sheetOverlap() : 0); return; }
+    sized = true;
+    view.chooseView();
+    view.fitAll(false);
+    const initial = indexFromHash(window.location.hash);
+    if (initial >= 0) {
+      open(initial, { push: false, focus: false });
+      view.fitIndices(neighbourhood(initial), false);
+    }
+  }).observe(wrap);
+
+  root.setAttribute("data-js", "");
+}

@@ -1,42 +1,55 @@
-"""The layered layout of the knowledge graph: layers, edges, independent topics, titles and crossings.
+"""The layout of the knowledge graph in space (x, y and z by connectivity, cube size by relevance),
+the map payload the page reads, and the scale: a synthetic graph of 5,000 topics.
+
+Spacing is the point of item 587: no two topics closer than MIN_SEPARATION in space, and, on the
+real graph, none closer than SCREEN_SEPARATION on screen in any quarter view, nor an edge passing
+over a topic it does not touch.
 
 Run from the repository root, with the interpreter of `.venv/`:
 
     .venv/bin/python -m unittest discover -s tests/build -t tests/build -p "test_graph_layout.py"
 """
 
+import itertools
+import json
+import math
 import sys
+import time
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from src.build.graph import parse_graph  # noqa: E402
 from src.build.graph_layout import (  # noqa: E402
-    ELLIPSIS,
-    NODE_HEIGHT,
-    NODE_WIDTH,
+    EDGE_CLEARANCE,
+    MIN_SEPARATION,
+    SCREEN_SEPARATION,
+    SIDE,
+    SIZE_FLOOR,
     STRONG,
-    TITLE_LINE_LENGTH,
-    TITLE_MAX_LINES,
     WEAK,
     layout_graph,
-    wrap_title,
+    map_payload,
 )
+from src.build.graph_space import project  # noqa: E402
+from synthetic_graph import synthetic_graph  # noqa: E402
 
+REAL_GRAPH = REPO / "content" / "graph" / "grafo.json"
 ARTICLE_IDS = set()
 PAGE_KEYS = set()
 
 
-def node(node_id, title=None, strong=(), weak=()):
+def node(node_id, title=None, strong=(), weak=(), refs=()):
     """A valid graph node with the given dependencies."""
     return {
         "id": node_id,
         "title": title or f"Topic {node_id}",
         "description": "Description.",
         "status": "registrado",
-        "refs": [],
+        "refs": [{"title": "Ref", "link": link, "type": "vídeo"} for link in refs],
         "strong_dependencies": list(strong),
         "weak_dependencies": list(weak),
     }
@@ -46,30 +59,22 @@ def graph_of(*nodes):
     return parse_graph({"version": 3, "nodes": list(nodes)}, ARTICLE_IDS, PAGE_KEYS)
 
 
-def by_id(nodes):
-    return {placed.id: placed for placed in nodes}
-
-
-def edge_of(layout, source, target):
-    return next(edge for edge in layout.edges if (edge.source, edge.target) == (source, target))
+def by_id(layout):
+    return {placed.id: placed for placed in layout.nodes}
 
 
 def chain_graph():
-    """1 -> 2 -> 3 strong, and 1 -> 3 weak: the edge 1 -> 3 spans two layers."""
-    return graph_of(
-        node(1),
-        node(2, strong=[1]),
-        node(3, strong=[2], weak=[1]),
-    )
+    """1 -> 2 -> 3 strong, and 1 -> 3 weak."""
+    return graph_of(node(1), node(2, strong=[1]), node(3, strong=[2], weak=[1]))
 
 
 def mixed_graph():
-    """Twelve topics: a few chains, a long edge, shared fundamentals and two independent topics."""
+    """Twelve topics: chains, a long edge, shared fundamentals, a second component and an independent topic."""
     return graph_of(
         node(1, "Fundamentos da computação"),
         node(2, "Lógica", strong=[1]),
         node(3, "Álgebra linear", weak=[1]),
-        node(4, "Cálculo diferencial e integral", strong=[2]),
+        node(4, "Cálculo", strong=[2]),
         node(5, "Probabilidade", strong=[2, 3]),
         node(6, "Estatística", strong=[5], weak=[1]),
         node(7, "Otimização", strong=[3, 4]),
@@ -81,147 +86,203 @@ def mixed_graph():
     )
 
 
-class LayerTest(unittest.TestCase):
-    def test_layer_is_the_longest_path_from_the_roots(self):
-        layout = layout_graph(chain_graph())
-        layers = by_id(layout.nodes)
-        self.assertEqual({node_id: placed.layer for node_id, placed in layers.items()}, {1: 0, 2: 1, 3: 2})
-
-    def test_every_edge_goes_from_a_smaller_layer_to_a_larger_one(self):
-        layout = layout_graph(mixed_graph())
-        layers = by_id(layout.nodes)
-        self.assertTrue(layout.edges)
-        for edge in layout.edges:
-            self.assertLess(layers[edge.source].layer, layers[edge.target].layer, (edge.source, edge.target))
-
-    def test_layers_increase_from_left_to_right(self):
-        layout = layout_graph(mixed_graph())
-        layers = by_id(layout.nodes)
-        for placed in layout.nodes:
-            self.assertEqual(placed.x, layers[placed.id].x)
-        columns = sorted({placed.x for placed in layout.nodes})
-        for left, right in zip(columns, columns[1:]):
-            self.assertLess(left, right)
+def distance(first, second):
+    return math.dist((first.x, first.y, first.z), (second.x, second.y, second.z))
 
 
-class EdgeTest(unittest.TestCase):
-    def test_long_edge_bends_once_per_layer_it_crosses(self):
-        layout = layout_graph(chain_graph())
-        self.assertEqual(len(edge_of(layout, 1, 2).points), 2)
-        self.assertEqual(len(edge_of(layout, 1, 3).points), 3)
+def assert_min_separation(test, layout):
+    """No two topics closer than MIN_SEPARATION in space (a cell grid, so it also runs on 5,000)."""
+    grid = {}
+    for placed in layout.nodes:
+        grid.setdefault(tuple(math.floor(v / MIN_SEPARATION) for v in (placed.x, placed.y, placed.z)), []).append(placed)
+    worst = math.inf
+    for (cx, cy, cz), cell in grid.items():
+        for other_key in itertools.product((cx - 1, cx, cx + 1), (cy - 1, cy, cy + 1), (cz - 1, cz, cz + 1)):
+            for a in cell:
+                for b in grid.get(other_key, []):
+                    if a.id < b.id:
+                        worst = min(worst, distance(a, b))
+    test.assertGreaterEqual(worst, MIN_SEPARATION)
 
-    def test_edge_starts_at_the_source_and_ends_at_the_target(self):
-        layout = layout_graph(chain_graph())
-        layers = by_id(layout.nodes)
-        for edge in layout.edges:
-            source, target = layers[edge.source], layers[edge.target]
-            self.assertEqual(edge.points[0], (source.x + NODE_WIDTH, source.y + NODE_HEIGHT / 2))
-            self.assertEqual(edge.points[-1], (target.x, target.y + NODE_HEIGHT / 2))
 
+def real_graph():
+    return parse_graph(json.loads(REAL_GRAPH.read_text(encoding="utf-8")), {"x"}, {"manifesto"})
+
+
+class SpaceTest(unittest.TestCase):
     def test_edges_keep_their_strength(self):
-        layout = layout_graph(chain_graph())
-        self.assertEqual(edge_of(layout, 1, 2).strength, STRONG)
-        self.assertEqual(edge_of(layout, 2, 3).strength, STRONG)
-        self.assertEqual(edge_of(layout, 1, 3).strength, WEAK)
+        edges = {(edge.source, edge.target): edge.strength for edge in layout_graph(chain_graph()).edges}
+        self.assertEqual(edges, {(1, 2): STRONG, (2, 3): STRONG, (1, 3): WEAK})
 
-    def test_weak_dependencies_count_for_layers(self):
-        layout = layout_graph(graph_of(node(1), node(2, weak=[1])))
-        self.assertEqual({placed.id: placed.layer for placed in layout.nodes}, {1: 0, 2: 1})
+    def test_minimum_separation_is_relative_to_the_largest_cube(self):
+        self.assertGreaterEqual(MIN_SEPARATION, 3 * SIDE)
+        self.assertGreaterEqual(SCREEN_SEPARATION, 4 * SIDE)
 
+    def test_topics_keep_the_minimum_separation(self):
+        for graph in (mixed_graph(), chain_graph(), real_graph()):
+            assert_min_separation(self, layout_graph(graph))
 
-class IndependentTest(unittest.TestCase):
-    def test_topics_without_edges_go_to_the_independent_block(self):
+    def test_the_graph_floats_in_space(self):
+        # Height comes from the links too: the topics do not share one floor.
         layout = layout_graph(mixed_graph())
-        layered = {placed.id for placed in layout.nodes}
-        independent = [placed.id for placed in layout.independent]
-        self.assertEqual(independent, [10])
-        self.assertFalse(layered & set(independent))
-        self.assertIsNone(layout.independent[0].layer)
+        self.assertGreater(len({placed.z for placed in layout.nodes}), len(layout.nodes) // 2)
+        self.assertGreater(layout.bounds[5] - layout.bounds[2], MIN_SEPARATION)
 
-    def test_independent_block_is_below_the_graph(self):
+    def test_linked_topics_sit_closer_than_unlinked_ones(self):
         layout = layout_graph(mixed_graph())
-        graph_bottom = max(placed.y + placed.height for placed in layout.nodes)
-        for placed in layout.independent:
-            self.assertGreater(placed.y, graph_bottom)
+        placed = by_id(layout)
+        linked = {(edge.source, edge.target) for edge in layout.edges}
+        near = [distance(placed[a], placed[b]) for a, b in linked]
+        far = [distance(placed[a], placed[b]) for a in range(1, 10) for b in range(a + 1, 10) if (a, b) not in linked]
+        self.assertLess(sum(near) / len(near), sum(far) / len(far))
 
-    def test_graph_without_edges_has_only_the_independent_block(self):
-        layout = layout_graph(graph_of(node(1), node(2)))
-        self.assertEqual(layout.nodes, ())
-        self.assertEqual([placed.id for placed in layout.independent], [1, 2])
-        self.assertEqual(layout.edges, ())
+    def test_components_do_not_mix(self):
+        placed = by_id(layout_graph(mixed_graph()))
+        self.assertEqual({placed[i].component for i in range(1, 10)}, {0})
+        self.assertEqual({placed[i].component for i in (11, 12)}, {1})
+        self.assertEqual(placed[10].component, 2)  # the topics with no edge come last
+        nearest = min(distance(placed[a], placed[b]) for a in range(1, 10) for b in (11, 12))
+        self.assertGreaterEqual(nearest, MIN_SEPARATION)
 
+    def test_depth_does_not_drive_the_layout(self):
+        placed = layout_graph(chain_graph()).nodes[0]
+        self.assertFalse(hasattr(placed, "layer"))
 
-class GeometryTest(unittest.TestCase):
-    def test_no_two_topics_overlap(self):
-        layout = layout_graph(mixed_graph())
-        boxes = list(layout.nodes) + list(layout.independent)
-        for index, first in enumerate(boxes):
-            for second in boxes[index + 1 :]:
-                overlap_x = first.x < second.x + second.width and second.x < first.x + first.width
-                overlap_y = first.y < second.y + second.height and second.y < first.y + first.height
-                self.assertFalse(overlap_x and overlap_y, (first.id, second.id))
-
-    def test_view_box_contains_every_topic_and_bend(self):
-        layout = layout_graph(mixed_graph())
-        min_x, min_y, width, height = layout.view_box
-        self.assertEqual((min_x, min_y), (0.0, 0.0))
-        for placed in layout.nodes + layout.independent:
-            self.assertLessEqual(placed.x + placed.width, width)
-            self.assertLessEqual(placed.y + placed.height, height)
-        for edge in layout.edges:
-            for x, y in edge.points:
-                self.assertLessEqual(x, width)
-                self.assertLessEqual(y, height)
-
-
-class DeterminismTest(unittest.TestCase):
     def test_two_runs_give_the_same_layout(self):
-        graph = mixed_graph()
-        self.assertEqual(layout_graph(graph), layout_graph(graph))
+        self.assertEqual(layout_graph(mixed_graph()), layout_graph(mixed_graph()))
+
+    def test_a_cycle_is_refused(self):
+        with self.assertRaises(Exception):
+            layout_graph(graph_of(node(1, strong=[2]), node(2, strong=[1])))
 
 
-class CrossingTest(unittest.TestCase):
-    def test_barycenter_sweeps_have_fewer_crossings_than_id_order(self):
-        # Roots 1 and 2; 3 depends on 2 and 4 depends on 1. Id order crosses the two edges.
-        graph = graph_of(node(1), node(2), node(3, strong=[2]), node(4, strong=[1]))
-        by_id_order = layout_graph(graph, sweeps=0)
-        swept = layout_graph(graph)
-        self.assertEqual(by_id_order.crossings, 1)
-        self.assertEqual(swept.crossings, 0)
-        self.assertLess(swept.crossings, by_id_order.crossings)
-        layers = by_id(swept.nodes)
-        self.assertLess(layers[4].y, layers[3].y)
+class RealGraphScreenTest(unittest.TestCase):
+    """The published graph, seen from each of the four quarter views of the page."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.layout = layout_graph(real_graph())
+        cls.points = {placed.id: (placed.x, placed.y, placed.z) for placed in cls.layout.nodes}
+
+    def test_no_two_topics_close_on_screen_in_any_quarter_view(self):
+        for quarter in range(4):
+            screen = {i: project(p, quarter) for i, p in self.points.items()}
+            nearest = min(math.dist(screen[a], screen[b]) for a, b in itertools.combinations(screen, 2))
+            with self.subTest(quarter=quarter):
+                self.assertGreaterEqual(nearest, SCREEN_SEPARATION * 0.99)
+
+    def test_no_edge_passes_over_a_topic_it_does_not_touch(self):
+        for quarter in range(4):
+            screen = {i: project(p, quarter) for i, p in self.points.items()}
+            for edge in self.layout.edges:
+                (ax, ay), (bx, by) = screen[edge.source], screen[edge.target]
+                for other, (cx, cy) in screen.items():
+                    if other in (edge.source, edge.target):
+                        continue
+                    ex, ey = bx - ax, by - ay
+                    t = max(0.0, min(1.0, ((cx - ax) * ex + (cy - ay) * ey) / (ex * ex + ey * ey)))
+                    gap = math.dist((cx, cy), (ax + ex * t, ay + ey * t))
+                    with self.subTest(quarter=quarter, edge=(edge.source, edge.target), topic=other):
+                        self.assertGreaterEqual(gap, EDGE_CLEARANCE * 0.95)
+
+    def test_disconnected_groups_stay_apart_in_every_view(self):
+        groups = {}
+        for placed in self.layout.nodes:
+            groups.setdefault(placed.component, []).append(placed.id)
+        self.assertGreater(len(groups), 1)
+        for quarter in range(4):
+            boxes = []
+            for members in groups.values():
+                xs, ys = zip(*(project(self.points[i], quarter) for i in members))
+                boxes.append((min(xs), min(ys), max(xs), max(ys)))
+            for a, b in itertools.combinations(boxes, 2):
+                with self.subTest(quarter=quarter):
+                    self.assertTrue(a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 
 
-class TitleTest(unittest.TestCase):
-    def test_short_title_is_one_line(self):
-        self.assertEqual(wrap_title("Lógica"), ("Lógica",))
+class SizeTest(unittest.TestCase):
+    def test_relevance_counts_dependents_dependencies_and_refs(self):
+        placed = by_id(layout_graph(graph_of(
+            node(1, refs=["https://example.org/a", "https://example.org/b"]), node(2, strong=[1]), node(3, weak=[2]),
+        )))
+        self.assertEqual(placed[1].relevance, 2 + 0 + 2)  # 2 and 3 depend on it; 2 refs
+        self.assertEqual(placed[2].relevance, 1 + 1 + 0)
+        self.assertEqual(placed[3].relevance, 0 + 1 + 0)
+        self.assertEqual(placed[1].reach, 2)
 
-    def test_title_breaks_between_words_up_to_the_line_length(self):
-        lines = wrap_title("Cálculo diferencial e integral")
-        self.assertEqual(lines, ("Cálculo", "diferencial e", "integral"))
-        for line in lines:
-            self.assertLessEqual(len(line), TITLE_LINE_LENGTH)
+    def test_the_smallest_cube_keeps_the_floor(self):
+        graphs = [mixed_graph(), real_graph(), graph_of(node(1), *[node(i, strong=[1]) for i in range(2, 200)], node(500))]
+        for graph in graphs:
+            sizes = [placed.size for placed in layout_graph(graph).nodes]
+            with self.subTest(count=len(sizes)):
+                self.assertEqual(max(sizes), 1.0)
+                self.assertGreaterEqual(min(sizes) / max(sizes), SIZE_FLOOR)
+        # The page draws far cubes at most 10% smaller (graph-view.js SHRINK): 60% still holds on screen.
+        self.assertGreaterEqual(SIZE_FLOOR * 0.9, 0.6)
 
-    def test_title_longer_than_three_lines_ends_with_an_ellipsis(self):
-        title = "Uma frase longa que não cabe em três linhas de dezoito caracteres por causa do tamanho dela"
-        lines = wrap_title(title)
-        self.assertEqual(len(lines), TITLE_MAX_LINES)
-        self.assertTrue(lines[-1].endswith(ELLIPSIS))
-        for line in lines:
-            self.assertLessEqual(len(line), TITLE_LINE_LENGTH)
+    def test_size_grows_with_relevance_on_a_gentle_scale(self):
+        placed = by_id(layout_graph(mixed_graph()))
+        self.assertGreater(placed[1].size, placed[9].size)
+        self.assertEqual(placed[10].size, SIZE_FLOOR)  # no link, no ref
 
-    def test_word_longer_than_a_line_is_cut(self):
-        lines = wrap_title("Supercalifragilisticoexpialidocioso")
-        self.assertEqual(lines[0], "Supercalifragilist")
-        self.assertLessEqual(len(lines), TITLE_MAX_LINES)
+    def test_reach_counts_a_topic_once_through_several_paths(self):
+        placed = by_id(layout_graph(graph_of(node(1), node(2, strong=[1]), node(3, weak=[1]), node(4, strong=[2, 3]))))
+        self.assertEqual(placed[1].reach, 3)
 
-    def test_placed_topic_keeps_the_full_title(self):
-        title = "Uma frase longa que não cabe em três linhas de dezoito caracteres por causa do tamanho dela"
-        layout = layout_graph(graph_of(node(1, title), node(2, strong=[1])))
-        placed = by_id(layout.nodes)[1]
-        self.assertEqual(placed.title, title)
-        self.assertEqual(len(placed.lines), TITLE_MAX_LINES)
+
+class PayloadTest(unittest.TestCase):
+    def test_payload_has_one_entry_per_topic_and_three_numbers_per_edge(self):
+        graph = graph_of(node(1, refs=["https://example.org"]), node(2, strong=[1]), node(3, weak=[1]))
+        payload = map_payload(layout_graph(graph), graph)
+        for key in ("id", "title", "x", "y", "z", "s", "refs"):
+            self.assertEqual(len(payload[key]), 3, key)
+        self.assertEqual(payload["id"], [1, 2, 3])
+        self.assertEqual(payload["refs"], [1, 0, 0])
+        self.assertEqual(payload["edges"], [0, 1, 1, 0, 2, 0])
+        self.assertNotIn("layer", payload)
+        self.assertTrue(all(SIZE_FLOOR <= size <= 1 for size in payload["s"]))
+
+    def test_empty_graph_gives_an_empty_payload(self):
+        payload = map_payload(layout_graph(graph_of()), graph_of())
+        self.assertEqual(payload["id"], [])
+        self.assertEqual(payload["edges"], [])
+
+
+class ScaleTest(unittest.TestCase):
+    """5,000 topics: a valid DAG, laid out at build time in well under the time of a build."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = synthetic_graph(5000)
+        cls.graph = parse_graph(cls.data, ARTICLE_IDS, PAGE_KEYS)
+        started = time.perf_counter()
+        cls.layout = layout_graph(cls.graph)
+        cls.seconds = time.perf_counter() - started
+
+    def test_synthetic_graph_is_valid_and_has_both_kinds_of_edge(self):
+        self.assertEqual(len(self.graph.nodes), 5000)
+        strengths = {edge.strength for edge in self.layout.edges}
+        self.assertEqual(strengths, {STRONG, WEAK})
+        self.assertGreater(len(self.layout.edges), 5000)
+
+    def test_layout_is_fast(self):
+        self.assertLess(self.seconds, 10)
+
+    def test_layout_is_sound(self):
+        for item in self.layout.nodes:
+            self.assertTrue(all(math.isfinite(value) for value in (item.x, item.y, item.z)))
+        assert_min_separation(self, self.layout)
+
+    def test_layout_keeps_linked_topics_near(self):
+        # Edges are short compared with the size of the map: clusters, not a random scatter.
+        placed = by_id(self.layout)
+        lengths = sorted(distance(placed[edge.source], placed[edge.target]) for edge in self.layout.edges)
+        min_x, min_y, min_z, max_x, max_y, max_z = self.layout.bounds
+        self.assertLess(lengths[len(lengths) // 2], 0.1 * math.dist((min_x, min_y, min_z), (max_x, max_y, max_z)))
+
+    def test_payload_stays_small(self):
+        payload = json.dumps(map_payload(self.layout, self.graph), ensure_ascii=False, separators=(",", ":"))
+        self.assertLess(len(payload.encode("utf-8")), 600_000)
 
 
 if __name__ == "__main__":

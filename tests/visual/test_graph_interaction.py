@@ -1,7 +1,8 @@
-"""The knowledge graph page in a browser: a topic opens without a jump, the URL keeps the history,
-the study trail is marked with its order, Esc gives the focus back to the topic's link, the arrow
-keys move between the topics, and nothing is written to the browser storage. Without script the
-fragment still opens a topic.
+"""The knowledge graph map in a browser: a tap on a block opens its topic without a jump, the URL keeps
+the history, the study trail computed by the script matches the build's, the trail filter, Esc, the
+arrow keys, the search, zoom and rotation, the layout on desktop and phone, and nothing is written to
+the browser storage. Without script the map is hidden, the list is the index and the fragment still
+opens a topic.
 
 The site is built in a temporary folder from tests/build/fixtures/graph/examples.json, so the
 repository's dist/ is never touched. Screenshots of the highlighted states go to
@@ -13,6 +14,8 @@ Run from the repository root, after `npm run setup`:
 """
 
 import functools
+import json
+import os
 import sys
 import tempfile
 import threading
@@ -30,6 +33,7 @@ sys.path.insert(0, str(REPO))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 from src.build.content import load_entries, load_locales  # noqa: E402
+from src.build.graph import compute_trail, parse_graph  # noqa: E402
 from src.build.site import build_site  # noqa: E402
 
 FIXTURE = REPO / "tests" / "build" / "fixtures" / "graph" / "examples.json"
@@ -37,6 +41,7 @@ OUT = REPO / "tests" / "visual" / "out" / "graph-interaction"
 PAGE = "/pt-br/grafo/"
 DESKTOP = {"width": 1280, "height": 800}
 MOBILE = {"width": 390, "height": 844}
+VIEW = "document.querySelector('[data-canvas]').mapView"
 STORAGE_COUNT = "[window.localStorage.length, window.sessionStorage.length]"
 
 
@@ -75,7 +80,7 @@ class GraphInteractionTest(unittest.TestCase):
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}"
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch()
+        cls.browser = cls.playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
         OUT.mkdir(parents=True, exist_ok=True)
 
     @classmethod
@@ -86,13 +91,19 @@ class GraphInteractionTest(unittest.TestCase):
         cls.server.server_close()
         cls.tmp.cleanup()
 
-    def open(self, path, viewport=DESKTOP, script=True, scheme="light"):
+    def open(self, path, viewport=DESKTOP, script=True, scheme="light", reduced="no-preference"):
         context = self.browser.new_context(
-            viewport=viewport, java_script_enabled=script, color_scheme=scheme,
+            viewport=viewport, java_script_enabled=script, color_scheme=scheme, reduced_motion=reduced,
         )
         self.addCleanup(context.close)
         page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        self.addCleanup(lambda: self.assertEqual(errors, []))
         page.goto(self.base + path)
+        if script:
+            page.wait_for_function("document.querySelector('[data-graph][data-js]')")
+            page.wait_for_timeout(100)
         return page
 
     def visible_topics(self, page):
@@ -100,241 +111,184 @@ class GraphInteractionTest(unittest.TestCase):
             "article[data-node]", "els => els.filter(e => getComputedStyle(e).display !== 'none').map(e => e.id)",
         )
 
-    def link(self, page, node_id):
-        return page.locator(f"[data-node-link][href='#{node_id}']")
+    def tap(self, page, node_id):
+        """Clicks the block of a topic on the canvas, where the map says it is."""
+        index = page.evaluate(f"{VIEW}.graph.indexOf.get('{node_id}')")
+        point = page.evaluate(f"{VIEW}.screenOf({index})")
+        box = page.locator("[data-canvas]").bounding_box()
+        page.mouse.click(box["x"] + point["x"], box["y"] + point["y"] + 8)
 
-    def active_href(self, page):
-        return page.evaluate("document.activeElement.getAttribute('href')")
+    def focused_id(self, page):
+        return page.evaluate(f"(() => {{ const v = {VIEW}; return v.focus < 0 ? null : String(v.graph.ids[v.focus]); }})()")
 
-    def assert_trail_marked(self, page, node_id, minimum):
-        trail = page.eval_on_selector_all(
-            f"article[id='{node_id}'] ol[data-trail] > li > a", "els => els.map(e => e.getAttribute('href'))",
-        )
-        self.assertGreaterEqual(len(trail), minimum)
-        marked = page.eval_on_selector_all(
-            "[data-node-link][data-trail]",
-            "els => els.map(e => [e.getAttribute('href'), e.getAttribute('data-trail')])",
-        )
-        # Marks come back in canvas order; sorted by their number they must follow the list.
-        marked.sort(key=lambda pair: int(pair[1]))
-        self.assertEqual(marked, [[href, str(i + 1)] for i, href in enumerate(trail)])
-        badges = page.eval_on_selector_all("[data-trail-badge='label']", "els => els.map(e => e.textContent)")
-        self.assertEqual(sorted(badges, key=int), [str(i + 1) for i in range(len(trail))])
+    def trail_marks(self, page):
+        return page.evaluate(f"[...{VIEW}.trail].map(([i, n]) => [String({VIEW}.graph.ids[i]), n]).sort((a, b) => a[1] - b[1])")
 
-    def test_hash_opens_topic_and_marks_its_trail_with_order(self):
-        page = self.open(PAGE + "#3")
-        self.assertEqual(self.visible_topics(page), ["3"])
-        self.assert_trail_marked(page, "3", minimum=1)
-        page.screenshot(path=str(OUT / "desktop-light-topic-3.png"), full_page=True)
+    def test_script_trail_matches_the_build_trail(self):
+        graph = parse_graph(json.loads(FIXTURE.read_text(encoding="utf-8")), {"1"}, {"manifesto"})
+        for node_id in graph.nodes:
+            with self.subTest(node=node_id):
+                page = self.open(f"{PAGE}#{node_id}")
+                trail = compute_trail(graph, node_id)
+                steps = page.eval_on_selector_all(
+                    f"article[id='{node_id}'] ol[data-trail] > li",
+                    "els => els.map(e => [e.querySelector('a').getAttribute('href'), e.getAttribute('data-strength')])",
+                )
+                expected = [[f"#{step}", "strong" if step in trail.required else "weak"] for step in trail.order if step != node_id]
+                self.assertEqual(steps, expected)
+                self.assertEqual(self.trail_marks(page), [[href[1:], i + 1] for i, (href, _) in enumerate(expected)])
 
-    def test_trail_with_several_steps_is_numbered_in_list_order(self):
-        # Topic 1 has several steps (4, 3, 2, 6 in the fixture): the badges follow the list.
+    def test_hash_opens_topic_and_focuses_it_on_the_map(self):
         page = self.open(PAGE + "#1")
         self.assertEqual(self.visible_topics(page), ["1"])
-        self.assert_trail_marked(page, "1", minimum=3)
+        self.assertEqual(self.focused_id(page), "1")
+        page.screenshot(path=str(OUT / "desktop-light-topic-1.png"), full_page=True)
 
-    def test_trail_filter_shows_only_required_steps_and_marks_them(self):
-        # Topic 1 in the fixture: the trail is 4, 3 (recommended), 2, 6 (required), in that order.
+    def test_trail_filter_shows_only_required_steps_and_numbers_them(self):
         page = self.open(PAGE + "#1")
         self.assertTrue(page.locator("[data-trail-filter]").is_visible())
-        steps = "article[id='1'] ol[data-trail] > li"
-        self.assertEqual(
-            page.eval_on_selector_all(steps, "els => els.map(e => e.getAttribute('data-strength'))"),
-            ["weak", "weak", "strong", "strong"],
-        )
         page.locator("[data-trail-filter] input[value='strong']").check()
         shown = page.eval_on_selector_all(
-            steps, "els => els.filter(e => !e.hidden).map(e => e.querySelector('a').getAttribute('href'))",
+            "article[id='1'] ol[data-trail] > li", "els => els.filter(e => !e.hidden).map(e => e.querySelector('a').getAttribute('href'))",
         )
         self.assertEqual(shown, ["#2", "#6"])
-        marked = page.eval_on_selector_all(
-            "[data-node-link][data-trail]",
-            "els => els.map(e => [e.getAttribute('href'), e.getAttribute('data-trail')])",
-        )
-        self.assertEqual(sorted(marked, key=lambda pair: int(pair[1])), [["#2", "1"], ["#6", "2"]])
-        badges = page.eval_on_selector_all("[data-trail-badge='label']", "els => els.map(e => e.textContent)")
-        self.assertEqual(sorted(badges, key=int), ["1", "2"])
-        self.assertEqual(page.evaluate(STORAGE_COUNT), [0, 0])
-        page.screenshot(path=str(OUT / "desktop-light-topic-1-strong.png"), full_page=True)
-
+        self.assertEqual(self.trail_marks(page), [["2", 1], ["6", 2]])
         page.locator("[data-trail-filter] input[value='all']").check()
-        self.assertEqual(len(page.eval_on_selector_all(steps, "els => els.filter(e => !e.hidden)")), 4)
-        self.assert_trail_marked(page, "1", minimum=4)
+        self.assertEqual(len(self.trail_marks(page)), 4)
         self.assertEqual(page.evaluate(STORAGE_COUNT), [0, 0])
 
     def test_trail_filter_hides_the_trail_when_no_step_is_required(self):
-        # Topic 2 only has recommended steps; topic 4 has no trail, so the filter is not offered.
         page = self.open(PAGE + "#2")
         page.locator("[data-trail-filter] input[value='strong']").check()
         self.assertTrue(page.eval_on_selector("article[id='2'] [data-trail-block]", "e => e.hidden"))
-        self.assertEqual(page.eval_on_selector_all("[data-node-link][data-trail]", "els => els.length"), 0)
-        page.locator("[data-trail-filter] input[value='all']").check()
-        self.assertFalse(page.eval_on_selector("article[id='2'] [data-trail-block]", "e => e.hidden"))
+        self.assertEqual(self.trail_marks(page), [])
         self.open(PAGE + "#4").locator("[data-trail-filter]").wait_for(state="hidden")
 
-    def test_click_selects_without_jump_and_pushes_history(self):
+    def test_tap_on_a_block_opens_without_jump_and_pushes_history(self):
         page = self.open(PAGE)
-        self.assertEqual(self.visible_topics(page), [])
-        link = self.link(page, 3)
-        link.scroll_into_view_if_needed()
+        page.locator("[data-canvas-wrap]").scroll_into_view_if_needed()
         scroll_before = page.evaluate("window.scrollY")
         history_before = page.evaluate("history.length")
-        link.click()
+        self.tap(page, 3)
         self.assertEqual(self.visible_topics(page), ["3"])
         self.assertTrue(page.url.endswith("#3"), page.url)
         self.assertEqual(page.evaluate("history.length"), history_before + 1)
         self.assertEqual(page.evaluate("window.scrollY"), scroll_before)
-        self.assertEqual(page.evaluate("document.activeElement.tagName.toLowerCase()"), "h2")
-        self.assertEqual(page.evaluate("document.activeElement.closest('article').id"), "3")
         self.assertEqual(page.evaluate(STORAGE_COUNT), [0, 0])
 
     def test_back_restores_the_previous_topic(self):
         page = self.open(PAGE)
-        self.link(page, 3).click()
-        self.link(page, 4).click()
+        page.locator("[data-list] a[href='#3']").dispatch_event("click")
+        page.locator("article[id='3'] a[href='#4']").first.click()
         self.assertEqual(self.visible_topics(page), ["4"])
         page.go_back()
-        self.assertTrue(page.url.endswith("#3"), page.url)
         self.assertEqual(self.visible_topics(page), ["3"])
         page.go_back()
         self.assertNotIn("#", page.url)
         self.assertEqual(self.visible_topics(page), [])
+        self.assertEqual(self.focused_id(page), "3")  # the map keeps the last topic in view
         page.go_forward()
         self.assertEqual(self.visible_topics(page), ["3"])
 
-    def test_escape_closes_and_gives_the_focus_back_to_the_node(self):
+    def test_escape_closes_and_gives_the_focus_back_to_the_map(self):
         page = self.open(PAGE)
-        self.link(page, 3).click()
+        page.locator("[data-canvas]").focus()
+        page.keyboard.press("ArrowRight")
+        self.assertIsNotNone(self.focused_id(page))
+        page.keyboard.press("Enter")
+        opened = self.focused_id(page)
+        self.assertEqual(self.visible_topics(page), [opened])
+        self.assertEqual(page.evaluate("document.activeElement.tagName.toLowerCase()"), "h2")
         page.keyboard.press("Escape")
         self.assertEqual(self.visible_topics(page), [])
         self.assertNotIn("#", page.url)
-        self.assertEqual(self.active_href(page), "#3")
-        self.assertEqual(page.evaluate("document.activeElement.hasAttribute('data-node-link')"), True)
-        self.assertEqual(page.evaluate(STORAGE_COUNT), [0, 0])
+        self.assertEqual(page.evaluate("document.activeElement.hasAttribute('data-canvas')"), True)
+        page.keyboard.press("Escape")
+        self.assertIsNone(self.focused_id(page))
 
     def test_escape_does_not_reopen_a_topic_opened_by_the_hash(self):
-        # The fragment still matches :target after Esc, so the script's state must win.
         page = self.open(PAGE + "#3")
         page.keyboard.press("Escape")
         self.assertEqual(self.visible_topics(page), [])
-        self.assertEqual(page.eval_on_selector_all("[data-node-link][data-trail]", "els => els.length"), 0)
+        self.assertEqual(self.trail_marks(page), [])
 
-    def test_arrow_keys_move_focus_between_topics(self):
+    def test_arrow_keys_move_between_neighbours(self):
+        page = self.open(PAGE + "#1")
+        page.locator("[data-canvas]").focus()
+        page.keyboard.press("Escape")  # closes the topic, the focus stays on the map
+        for key in ("ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"):
+            before = self.focused_id(page)
+            page.keyboard.press(key)
+            after = self.focused_id(page)
+            if after != before:
+                neighbours = page.evaluate(
+                    f"(() => {{ const v = {VIEW}; const g = v.graph; const i = g.indexOf.get('{before}'); const out = [];"
+                    " for (const side of [g.before, g.after]) for (let k = side.start[i]; k < side.start[i + 1]; k++) out.push(String(g.ids[side.list[k]]));"
+                    " return out; })()"
+                )
+                if neighbours:
+                    self.assertIn(after, neighbours)
+        status = page.eval_on_selector("[data-graph-status]", "e => e.textContent")
+        self.assertIn("pré-requisitos", status)
+
+    def test_search_finds_by_title_without_accents_and_opens_the_topic(self):
         page = self.open(PAGE)
-        hrefs = page.eval_on_selector_all("[data-node-link]", "els => els.map(e => e.getAttribute('href'))")
-        self.link(page, hrefs[0][1:]).focus()
-        page.keyboard.press("ArrowRight")
-        self.assertEqual(self.active_href(page), hrefs[1])
-        page.keyboard.press("ArrowLeft")
-        self.assertEqual(self.active_href(page), hrefs[0])
-        self.assertEqual(self.visible_topics(page), [])
+        page.fill("#graph-search", "algebra")
+        self.assertEqual(page.eval_on_selector_all("[data-search-results] button", "els => els.map(e => e.textContent)"), ["Álgebra"])
+        page.keyboard.press("Enter")
+        self.assertEqual(self.visible_topics(page), ["4"])
+        self.assertTrue(page.url.endswith("#4"))
+        page.fill("#graph-search", "zzz")
+        self.assertTrue(page.locator("[data-search-results]").is_hidden())
+        self.assertEqual(page.eval_on_selector("#graph-search-status", "e => e.textContent"), "Nenhum assunto encontrado.")
 
-    def test_layout_puts_the_panel_beside_the_canvas_or_below_it(self):
+    def test_zoom_rotate_and_fit(self):
+        page = self.open(PAGE, reduced="reduce")
+        scale = page.evaluate(f"{VIEW}.scale")
+        page.click("[data-action='zoom-out']")
+        self.assertLess(page.evaluate(f"{VIEW}.scale"), scale)
+        page.click("[data-action='fit']")
+        self.assertAlmostEqual(page.evaluate(f"{VIEW}.scale"), scale, places=3)
+        box = page.locator("[data-canvas]").bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.wheel(0, 300)
+        page.wait_for_timeout(50)
+        self.assertLess(page.evaluate(f"{VIEW}.scale"), scale)
+        page.click("[data-action='rotate']")
+        self.assertEqual(page.evaluate(f"{VIEW}.rotation"), 1)
+        page.locator("[data-canvas]").focus()
+        page.keyboard.press("r")
+        self.assertEqual(page.evaluate(f"{VIEW}.rotation"), 2)
+        self.assertTrue(page.locator("[data-action='fit-focus']").is_disabled())
+        self.assertEqual(page.evaluate(STORAGE_COUNT), [0, 0])
+
+    def test_layout_puts_the_panel_beside_the_map_or_in_a_sheet(self):
         desktop = self.open(PAGE + "#3", viewport=DESKTOP)
         self.assertEqual(desktop.eval_on_selector("[data-panel]", "e => getComputedStyle(e).position"), "sticky")
-        self.assertEqual(desktop.eval_on_selector("[data-canvas-wrap]", "e => getComputedStyle(e).display"), "block")
         mobile = self.open(PAGE + "#3", viewport=MOBILE)
         self.assertEqual(mobile.eval_on_selector("[data-panel]", "e => getComputedStyle(e).position"), "fixed")
-        self.assertEqual(mobile.eval_on_selector("[data-canvas-wrap]", "e => getComputedStyle(e).display"), "block")
-        mobile.screenshot(path=str(OUT / "mobile-light-topic-3.png"), full_page=True)
-        self.open(PAGE + "#3", viewport=MOBILE, scheme="dark").screenshot(
-            path=str(OUT / "mobile-dark-topic-3.png"), full_page=True,
-        )
-        self.open(PAGE, viewport=MOBILE).screenshot(path=str(OUT / "mobile-light-canvas.png"), full_page=True)
-        self.open(PAGE, viewport=MOBILE, scheme="dark").screenshot(
-            path=str(OUT / "mobile-dark-canvas.png"), full_page=True,
-        )
-        self.open(PAGE, viewport=DESKTOP, scheme="dark").screenshot(
-            path=str(OUT / "desktop-dark-topic-3.png"), full_page=True,
-        )
-        self.open(PAGE, viewport=DESKTOP).screenshot(path=str(OUT / "desktop-light-canvas.png"), full_page=True)
-        self.open(PAGE, viewport=DESKTOP, scheme="dark").screenshot(
-            path=str(OUT / "desktop-dark-canvas.png"), full_page=True,
-        )
+        self.assertLessEqual(mobile.evaluate("document.documentElement.scrollWidth"), MOBILE["width"])
+        # The open topic's block stays above the sheet.
+        point = mobile.evaluate(f"{VIEW}.screenOf({VIEW}.focus)")
+        canvas_top = mobile.eval_on_selector("[data-canvas]", "e => e.getBoundingClientRect().top")
+        sheet_top = mobile.eval_on_selector("[data-panel]", "e => e.getBoundingClientRect().top")
+        self.assertLess(canvas_top + point["y"], sheet_top)
+        self.assertGreater(canvas_top + point["y"], 0)
+        self.assertEqual(mobile.eval_on_selector("[data-canvas]", "e => getComputedStyle(e).touchAction"), "none")
+        # The list of topics is for screen readers only while the map runs.
+        self.assertEqual(mobile.eval_on_selector("[data-list]", "e => e.getBoundingClientRect().width"), 1)
+        for viewport, name in ((DESKTOP, "desktop"), (MOBILE, "mobile")):
+            for scheme in ("light", "dark"):
+                self.open(PAGE, viewport=viewport, scheme=scheme).screenshot(path=str(OUT / f"{name}-{scheme}-map.png"))
+                self.open(PAGE + "#3", viewport=viewport, scheme=scheme).screenshot(path=str(OUT / f"{name}-{scheme}-topic-3.png"))
 
-    def touch(self, page, kind, pointer_id, x, y):
-        page.evaluate(
-            """([kind, id, x, y]) => document.querySelector('[data-canvas-wrap]').dispatchEvent(
-                new PointerEvent(kind, {pointerId: id, pointerType: 'touch', isPrimary: id === 1,
-                    clientX: x, clientY: y, bubbles: true}))""",
-            [kind, pointer_id, x, y],
-        )
-
-    def test_mobile_canvas_is_shown_at_natural_size_and_scrolls_sideways(self):
-        page = self.open(PAGE, viewport=MOBILE)
-        self.assertTrue(page.locator("[data-canvas-wrap]").is_visible())
-        # The list of topics is for screen readers only: 1 px, clipped out of the view.
-        self.assertEqual(page.eval_on_selector("[data-list]", "e => e.getBoundingClientRect().width"), 1)
-        # Natural size: the canvas is drawn at its width attribute, wider than the phone.
-        drawn = page.eval_on_selector("[data-canvas]", "e => [e.getAttribute('width'), e.getBoundingClientRect().width]")
-        self.assertAlmostEqual(float(drawn[0]), drawn[1], delta=1)
-        self.assertGreater(drawn[1], MOBILE["width"])
-        self.assertGreater(page.eval_on_selector("[data-canvas-wrap]", "e => e.scrollWidth - e.clientWidth"), 0)
-        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), MOBILE["width"])
-        self.assertEqual(page.eval_on_selector("[data-canvas-wrap]", "e => getComputedStyle(e).touchAction"), "none")
-
-    def test_mobile_open_node_is_scrolled_above_the_sheet(self):
-        page = self.open(PAGE, viewport=MOBILE)
-        self.link(page, 3).click()
-        self.assertEqual(self.visible_topics(page), ["3"])
-        box = page.eval_on_selector(
-            "[data-node-link][href='#3'] [data-node-box]",
-            """e => {
-                const r = e.getBoundingClientRect();
-                const wrap = e.closest('[data-canvas-wrap]').getBoundingClientRect();
-                return {top: r.top, bottom: r.bottom, left: r.left, right: r.right,
-                    wrapLeft: wrap.left, wrapRight: wrap.right,
-                    sheet: document.querySelector('[data-panel]').getBoundingClientRect().top};
-            }""",
-        )
-        self.assertGreaterEqual(box["top"], 0)
-        self.assertLessEqual(box["bottom"], box["sheet"])
-        self.assertGreaterEqual(box["left"], box["wrapLeft"])
-        self.assertLessEqual(box["right"], box["wrapRight"])
-        self.assertEqual(page.evaluate("document.activeElement.tagName.toLowerCase()"), "h2")
-
-    def test_mobile_one_finger_pans_the_canvas(self):
-        # A shorter phone so that the page itself scrolls down: the canvas alone is shorter than the screen.
-        page = self.open(PAGE, viewport={"width": MOBILE["width"], "height": 500})
-        self.assertGreater(page.eval_on_selector("[data-canvas-wrap]", "e => e.scrollWidth - e.clientWidth"), 50)
-        self.touch(page, "pointerdown", 1, 200, 300)
-        self.touch(page, "pointermove", 1, 150, 200)
-        self.touch(page, "pointerup", 1, 150, 200)
-        self.assertEqual(page.eval_on_selector("[data-canvas-wrap]", "e => e.scrollLeft"), 50)
-        self.assertEqual(page.evaluate("window.scrollY"), 100)
-        self.assertEqual(page.evaluate(STORAGE_COUNT), [0, 0])
-
-    def test_mobile_pinch_zooms_the_canvas_up_to_three_times(self):
-        page = self.open(PAGE, viewport=MOBILE)
-        base = float(page.eval_on_selector("[data-canvas]", "e => e.getAttribute('width')"))
-        self.touch(page, "pointerdown", 1, 100, 300)
-        self.touch(page, "pointerdown", 2, 200, 300)
-        self.touch(page, "pointermove", 2, 250, 300)  # 100 px apart to 150 px: 1.5x
-        self.assertAlmostEqual(float(page.eval_on_selector("[data-canvas]", "e => e.getAttribute('width')")), base * 1.5, delta=1)
-        self.touch(page, "pointermove", 2, 300, 300)  # 200 px: 2x
-        self.assertAlmostEqual(float(page.eval_on_selector("[data-canvas]", "e => e.getAttribute('width')")), base * 2, delta=1)
-        self.touch(page, "pointermove", 2, 1000, 300)  # clamped at 3x
-        self.assertAlmostEqual(float(page.eval_on_selector("[data-canvas]", "e => e.getAttribute('width')")), base * 3, delta=1)
-        self.touch(page, "pointerup", 2, 1000, 300)
-        self.touch(page, "pointerup", 1, 100, 300)
-        self.assertEqual(page.evaluate(STORAGE_COUNT), [0, 0])
-
-    def test_mobile_without_script_scrolls_without_zoom(self):
-        page = self.open(PAGE, viewport=MOBILE, script=False)
-        self.assertTrue(page.locator("[data-canvas-wrap]").is_visible())
-        self.assertEqual(page.eval_on_selector("[data-canvas-wrap]", "e => getComputedStyle(e).touchAction"), "auto")
-        self.assertGreater(page.eval_on_selector("[data-canvas-wrap]", "e => e.scrollWidth - e.clientWidth"), 0)
-
-    def test_without_script_the_fragment_still_opens_a_topic(self):
+    def test_without_script_the_list_is_the_index_and_the_fragment_opens_a_topic(self):
         page = self.open(PAGE + "#3", script=False)
         self.assertEqual(self.visible_topics(page), ["3"])
-        self.assertEqual(page.eval_on_selector("[data-panel]", "e => getComputedStyle(e).display"), "block")
-        self.assertEqual(page.eval_on_selector_all("[data-node-link][data-trail]", "els => els.length"), 0)
-        # The filter is script only: without it every step of the trail is shown.
+        self.assertTrue(page.locator("[data-map]").is_hidden())
+        self.assertTrue(page.locator("[data-list] a[href='#1']").is_visible())
         self.assertTrue(page.locator("[data-trail-filter]").is_hidden())
-        self.assertEqual(page.eval_on_selector_all(
-            "ol[data-trail] > li", "els => els.filter(e => e.hidden).length",
-        ), 0)
+        self.assertTrue(page.locator("article[id='3'] ul[data-prerequisites] a[href='#4']").is_visible())
 
 
 if __name__ == "__main__":
