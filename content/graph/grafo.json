@@ -11,6 +11,11 @@
           "title": "Segurança já era difícil, IA só piorou",
           "link": "https://youtu.be/w3p7flA8St4",
           "type": "vídeo"
+        },
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
         }
       ],
       "strong_dependencies": [
@@ -110,6 +115,11 @@
         {
           "title": "Segurança já era difícil, IA só piorou",
           "link": "https://youtu.be/w3p7flA8St4",
+          "type": "vídeo"
+        },
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
           "type": "vídeo"
         }
       ],
@@ -326,6 +336,11 @@
           "title": "Segurança já era difícil, IA só piorou",
           "link": "https://youtu.be/w3p7flA8St4",
           "type": "vídeo"
+        },
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
         }
       ],
       "strong_dependencies": [
@@ -448,6 +463,284 @@
         29
       ],
       "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Agente de IA",
+      "description": "Sistema que usa um modelo de linguagem para agir, e não só responder: lê arquivos, executa comandos e usa o resultado de cada passo para decidir o próximo. A inteligência vem do modelo; a capacidade de agir vem do programa que o cerca.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        9
+      ],
+      "weak_dependencies": [
+        16
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Harness agêntico",
+      "description": "Programa que envolve um modelo de linguagem e o transforma em agente: monta o contexto, oferece ferramentas, pede permissão antes de agir e repete o ciclo até terminar. Claude Code, OpenCode e Codex são exemplos. O harness roda na sua máquina; o modelo, em geral, roda fora dela.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        31
+      ],
+      "weak_dependencies": [
+        27
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Vibe coding",
+      "description": "Programar descrevendo em linguagem natural o que se quer a um modelo de linguagem, que gera o código, e guiar o resultado por tentativa e ajuste, sem escrever nem ler cada linha. Termo popularizado por Andrej Karpathy em 2025.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        9
+      ],
+      "weak_dependencies": [
+        31,
+        32
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Data center",
+      "description": "Instalação física que concentra servidores, redes e armazenamento sob gestão especializada. Esconde do cliente a gestão de máquinas, switches e firewalls, e é a base da computação em nuvem.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Computação em nuvem",
+      "description": "Uso de recursos de computação (máquinas, armazenamento, serviços) oferecidos por terceiros em data centers, pagos conforme o uso. Troca a gestão local pela facilidade, ao custo de menos controle sobre a infraestrutura.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        34
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Dependência de fornecedor",
+      "description": "Situação em que trocar de fornecedor custa tanto (em dinheiro, em reescrita, em perda de dados) que na prática não se troca. Cresce quando o serviço é fechado, proprietário e cobrado em outra moeda, e quando cada camada entregue a um terceiro reduz o controle sobre ela.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [
+        35
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Tecnofeudalismo",
+      "description": "Tese de Yanis Varoufakis, em \"Technofeudalism: What Killed Capitalism\" (2023), a partir do \"techno-féodalisme\" de Cédric Durand: plataformas digitais e big techs funcionariam como senhores de terras digitais (\"capital de nuvem\"), e o lucro de mercado daria lugar à renda cobrada de quem precisa delas para vender, trabalhar ou usar o serviço. Aqui, serve de lente para a IA que sai do dispositivo e só roda no data center do fornecedor.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        35
+      ],
+      "weak_dependencies": [
+        36
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Soberania tecnológica",
+      "description": "Capacidade de um país, de uma organização ou de uma pessoa de decidir sobre a tecnologia de que depende: escolher, trocar, auditar e, quando possível, construir a sua. Não exige fazer tudo sozinho; exige não ficar sem alternativa.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        36
+      ],
+      "weak_dependencies": [
+        37
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 39,
+      "title": "Modelo aberto (open weights)",
+      "description": "Modelo de linguagem cujos pesos são publicados e podem ser baixados, executados e adaptados fora do fornecedor original (open weights). Não implica código de treino nem dados abertos. Reduz a dependência de um único serviço, mas exige hardware e custo próprios, porque os modelos são grandes.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        9
+      ],
+      "weak_dependencies": [
+        36
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 40,
+      "title": "Agent Client Protocol (ACP)",
+      "description": "Protocolo aberto que padroniza a conversa entre um cliente (como um editor ou uma interface) e um agente de IA. Uma camada acima dos harnesses permite trocar a ferramenta de baixo sem trocar a de cima.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        32
+      ],
+      "weak_dependencies": [],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 41,
+      "title": "Subsídio de tokens",
+      "description": "Prática de cobrar pelo uso de modelos de linguagem menos do que custa servi-los, para ganhar mercado. O preço de assinatura de hoje pode não refletir o custo de amanhã, e quem se acostumou fica exposto quando o preço subir.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [
+        9
+      ],
+      "weak_dependencies": [
+        26,
+        36
+      ],
+      "domain": [
+        "agent",
+        1
+      ]
+    },
+    {
+      "id": 42,
+      "title": "Bootstrap",
+      "description": "Processo que parte de algo mínimo e usa o que já construiu para chegar ao resto, sem ajuda de fora. Vem da expressão inglesa \"pull oneself up by one's bootstraps\" (levantar-se puxando as próprias alças das botas), um feito impossível que virou imagem de começar do nada. Na computação, o bootstrap é o pequeno programa inicial que carrega o sistema, e \"boot\" (ligar o computador) é a forma curta dessa palavra. Também descreve um compilador escrito na própria linguagem que compila, e qualquer ferramenta que ajuda a construir a que a substitui.",
+      "status": "registered",
+      "reviewed": true,
+      "refs": [
+        {
+          "title": "Claude Code é só um programa",
+          "link": "https://youtu.be/10lWVoKnTW0",
+          "type": "vídeo"
+        }
+      ],
+      "strong_dependencies": [],
+      "weak_dependencies": [
+        29
+      ],
       "domain": [
         "agent",
         1

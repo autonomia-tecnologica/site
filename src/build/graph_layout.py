@@ -34,7 +34,7 @@ from .graph_space import clear_views, force_layout, principal_frame, separate, s
 
 STRONG = "strong"
 WEAK = "weak"
-SEED = 7
+SEED = 1
 SIDE = 0.8  # edge of the largest cube, in world units (graph-draw.js has the same constant)
 MIN_SEPARATION = 3.5 * SIDE  # least distance in space between two topics' centres
 SCREEN_SEPARATION = 6 * SIDE  # least distance on screen between two centres, in each quarter view
