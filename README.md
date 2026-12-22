@@ -36,6 +36,16 @@ and run the setup again. The lint step also needs the npm packages: run `npm ci`
 
 Without `.venv/`, the commands below stop with a message that asks to run `npm run setup`.
 
+## Course
+
+The open course is a static 3D app: code in `src/course/`, text in `i18n/course/<locale>.json`, built
+under `/<lang>/curso/`. Addresses without a language (`/curso/`, `/manifesto/`) lead to `pt-br`.
+
+```
+node --test tests/course/*.test.js                   # rules, order of the words, text outside i18n
+node tests/course/e2e.mjs <dir> [390x844]            # takes the whole course, with `npm run dev` running
+```
+
 ## Development build
 
 ```

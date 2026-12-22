@@ -42,6 +42,9 @@ STANDALONE_STYLESHEETS = (
     "screensaver.css",
 )
 
+# Addresses without a language, like /manifesto/, lead to the page in this one.
+DEFAULT_LOCALE = "pt_BR"
+
 # Pages of the site, in navigation order (Articles sits between them, see nav_items in site.py).
 # Each page is templates/pages/<key>.html; its text is in i18n/<locale>.json under pages.<key>,
 # and its URL segment under url.pages.<key>. The home page is templates/index.html.

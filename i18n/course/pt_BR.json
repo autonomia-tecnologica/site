@@ -1,0 +1,771 @@
+{
+  "ui": {
+    "guide": "☰ Guia",
+    "names": "Nomes",
+    "reset": "Zerar",
+    "listen": "Ouvir",
+    "rotate": "Girar a peça",
+    "next": "Continuar",
+    "start": "Começar",
+    "power": "Ligar",
+    "yourTurn": "Sua vez",
+    "inHand": "Peça na mão. Agora toque no lugar dela.",
+    "noAudio": "Ainda não tem áudio para este texto.",
+    "progress": "Passo {n} de {total}",
+    "touch": "Toque no que está brilhando.",
+    "notThat": "Ainda não. Toque no que está brilhando.",
+    "back": "Voltar",
+    "again": "Começar o curso de novo",
+    "lampOn": "Acende",
+    "lampOff": "Fica apagada"
+  },
+  "courses": {
+    "maquina": {
+      "name": "A máquina",
+      "parts": {
+        "tudo": "Tudo é computador",
+        "oque": "O que é um computador",
+        "phone": "O celular",
+        "tablet": "O tablet",
+        "laptop": "O notebook",
+        "desktop": "O desktop"
+      }
+    },
+    "montar": {
+      "name": "Montar um desktop",
+      "parts": {
+        "dentro": "Por dentro do gabinete",
+        "fora": "Em volta do gabinete",
+        "ligar": "Ligar o computador",
+        "desafio": "Desafio sem dica"
+      }
+    },
+    "sistema": {
+      "name": "Sistema operacional",
+      "parts": {
+        "so": "O que é",
+        "quais": "Os quatro mais usados",
+        "nocelular": "No celular",
+        "nocomputador": "No computador",
+        "winlinux": "Windows e Linux"
+      }
+    },
+    "internet": {
+      "name": "Internet",
+      "parts": {
+        "rede": "Como funciona",
+        "enderecos": "Números e nomes",
+        "perigos": "Os perigos"
+      }
+    },
+    "logica": {
+      "name": "Lógica",
+      "parts": {
+        "ligado": "Ligado e desligado",
+        "jogo": "Minecraft e redstone",
+        "ou": "OU",
+        "nao": "NÃO",
+        "e": "E",
+        "fim": "Do jogo para o computador"
+      }
+    }
+  },
+  "machine": {
+    "everything": {
+      "title": "Tudo é computador",
+      "intro": "Computador não é só o que tem tela e teclado. Vamos ver uma coisa de cada vez. De cada uma sai o chip, o computador de dentro: maior nas coisas grandes, menor nas pequenas.",
+      "microwave": {
+        "name": "Micro-ondas",
+        "text": "Tem um computador pequeno que conta o tempo e liga o calor."
+      },
+      "tv": {
+        "name": "Televisão",
+        "text": "A televisão de hoje faz muitas coisas, igual ao celular."
+      },
+      "router": {
+        "name": "Roteador do wifi",
+        "text": "É um computador que só cuida de levar a internet até você."
+      },
+      "game": {
+        "name": "Videogame",
+        "text": "É um computador feito para jogar."
+      },
+      "card": {
+        "name": "Cartão do banco",
+        "text": "Aquele quadradinho dourado é um computador minúsculo. Ele só acorda na maquininha."
+      },
+      "watch": {
+        "name": "Relógio",
+        "text": "O relógio que conta passos também é um computador."
+      }
+    },
+    "what": {
+      "title": "O que é um computador",
+      "intro": "Você escreve \"oi\" para alguém. Vamos seguir o caminho desse \"oi\". As duas peças do meio aparecem aumentadas para você enxergar.",
+      "input": {
+        "name": "1. Entra",
+        "text": "Você aperta as teclas. É assim que o computador fica sabendo o que você quer. No celular, o dedo na tela faz isso."
+      },
+      "process": {
+        "name": "2. Faz a conta",
+        "text": "O processador segue ordens, uma depois da outra, muito depressa. Para ele, até a letra é um número. Uma lista de ordens se chama programa."
+      },
+      "keep": {
+        "name": "3. Guarda",
+        "text": "A memória segura o \"oi\" enquanto você usa, como as coisas em cima de uma mesa."
+      },
+      "output": {
+        "name": "4. Sai",
+        "text": "O resultado aparece na tela. Entra, faz a conta, guarda e sai: isso é um computador."
+      }
+    },
+    "devices": {
+      "phone": {
+        "name": "Celular"
+      },
+      "laptop": {
+        "name": "Notebook"
+      },
+      "desktop": {
+        "name": "Computador"
+      },
+      "tablet": {
+        "name": "Tablet"
+      }
+    },
+    "phone": {
+      "title": "O celular",
+      "intro": "O celular é um computador de bolso. Vamos ver as partes dele, uma de cada vez.",
+      "screen": {
+        "name": "Tela de toque",
+        "text": "Ela mostra e também sente o seu dedo. É saída e entrada ao mesmo tempo."
+      },
+      "power": {
+        "name": "Botão de ligar",
+        "text": "Apaga e acende a tela. Segurando, desliga o aparelho."
+      },
+      "volume": {
+        "name": "Botões de volume",
+        "text": "Deixam o som mais alto ou mais baixo."
+      },
+      "camera": {
+        "name": "Câmera",
+        "text": "É uma entrada: ela leva imagem para dentro."
+      },
+      "port": {
+        "name": "Entrada do carregador",
+        "text": "Por aqui entra a energia que enche a bateria."
+      },
+      "closed": {
+        "name": "Por dentro: fechado",
+        "text": "Os fabricantes escolheram fazer o celular fechado e colado, fino e mais resistente à água. Um técnico até conserta, mas trocar uma peça por uma melhor quase nunca dá."
+      },
+      "history": {
+        "name": "O celular de antes",
+        "text": "Antes, quase todo celular tinha só botões. A tela de toque existe desde os anos 1960 e ficou comum nos celulares depois de 2007, quando saiu o iPhone."
+      }
+    },
+    "laptop": {
+      "title": "O notebook",
+      "intro": "O notebook leva tela, teclado e bateria juntos. À direita está ele visto por baixo, sem a tampa.",
+      "lid": {
+        "name": "Tela",
+        "text": "Dobra por cima do teclado para você carregar."
+      },
+      "keys": {
+        "name": "Teclado",
+        "text": "Já vem preso no aparelho."
+      },
+      "pad": {
+        "name": "Mouse de dedo",
+        "text": "Você arrasta o dedo e a seta anda na tela. Também chamam de touchpad."
+      },
+      "memory": {
+        "name": "Memória",
+        "text": "Em alguns notebooks dá para trocar por uma maior. Em outros ela vem grudada na placa."
+      },
+      "storage": {
+        "name": "Armazenamento",
+        "text": "Onde ficam suas fotos e programas. Muitas vezes dá para trocar."
+      },
+      "soldered": {
+        "name": "Peças grudadas",
+        "text": "O processador quase sempre vem soldado, isto é, preso na placa com metal derretido. No notebook dá para mudar pouca coisa."
+      }
+    },
+    "desktop": {
+      "title": "O desktop",
+      "intro": "O desktop é o computador de mesa, com cada coisa separada. A caixa onde ficam as peças se chama gabinete. Depois você vai montar um.",
+      "monitor": {
+        "name": "Monitor",
+        "text": "A tela. Sozinho ele não faz conta nenhuma: só mostra."
+      },
+      "keyboard": {
+        "name": "Teclado",
+        "text": "Por ele entram letras e números."
+      },
+      "mouse": {
+        "name": "Mouse",
+        "text": "Você mexe a mão e a seta mexe na tela."
+      },
+      "tower": {
+        "name": "Gabinete",
+        "text": "É a caixa onde ficam as peças. Dá para abrir e trocar quase tudo: é o computador mais fácil de modificar."
+      }
+    },
+    "tablet": {
+      "title": "O tablet",
+      "intro": "O tablet fica entre o celular e o notebook. Compare o tamanho com o celular ao lado.",
+      "screen": {
+        "name": "Tela grande",
+        "text": "Funciona como a do celular: mostra e sente o dedo. Por ser maior, é boa para ler, desenhar e ver vídeo."
+      },
+      "camera": {
+        "name": "Câmera",
+        "text": "Leva imagem para dentro, como a do celular."
+      },
+      "port": {
+        "name": "Entrada do carregador",
+        "text": "Por aqui entra a energia da bateria."
+      },
+      "closed": {
+        "name": "Por dentro: fechado",
+        "text": "Como o celular, ele é colado e quase todo ocupado pela bateria. Não foi feito para trocar peças."
+      }
+    },
+    "hub": {
+      "title": "Quatro computadores",
+      "intro": "Agora vamos conhecer quatro computadores, um de cada vez. Vamos começar pelo que cabe no bolso."
+    }
+  },
+  "build": {
+    "intro": {
+      "name": "Antes de começar",
+      "text": "A caixa do computador está deitada na mesa, aberta, como um técnico faz. De verdade, tire da tomada antes de mexer. Aqui nada quebra. Arraste a peça, ou toque na peça e depois no lugar."
+    },
+    "close": {
+      "name": "Tudo dentro!",
+      "text": "Agora feche a tampa de vidro e coloque o gabinete em pé."
+    },
+    "closeButton": "Fechar e levantar",
+    "closeFirst": "Feche e levante o gabinete antes de ligar.",
+    "ready": {
+      "name": "Tudo no lugar",
+      "text": "Aperte o botão Ligar."
+    },
+    "challenge": {
+      "name": "Agora sem dica",
+      "text": "Monte o computador inteiro. Os lugares não vão piscar. No fim, aperte Ligar."
+    },
+    "done": {
+      "name": "O computador ligou!",
+      "text": "Você montou um computador inteiro. Agora monte de novo, sem dica."
+    },
+    "errors": {
+      "wrongPlace": "Essa peça não encaixa aí. Cada peça tem o seu formato.",
+      "needBoard": "Primeiro coloque a placa-mãe: as peças se ligam nela.",
+      "needCpu": "O ventilador fica em cima do processador. Coloque o processador primeiro.",
+      "needPsu": "Esse cabo sai da fonte. Coloque a fonte primeiro.",
+      "needMonitor": "Essa ponta vai no monitor. Coloque o monitor primeiro.",
+      "cpuWrong": "Olhe o cantinho dourado: ele precisa ficar do mesmo lado nos dois. Gire a peça.",
+      "ramWrong": "O corte da faixa dourada não bate com o do encaixe. Gire a peça. Forçar quebraria."
+    },
+    "off": {
+      "psu": "Nada aconteceu: falta a fonte, que traz a energia.",
+      "cable": "Nada aconteceu: o cabo não leva a energia até a placa.",
+      "board": "Nada aconteceu: falta a placa-mãe.",
+      "cpu": "A luz acende, mas nada funciona: falta o processador.",
+      "cooler": "Ligou e desligou! Sem o ventilador, o processador esquenta demais.",
+      "ram": "Só apita: falta a memória.",
+      "ssd": "Liga, mas não acha os programas: falta o armazenamento.",
+      "gpu": "Ligou, mas sem imagem: falta a placa de vídeo.",
+      "monitor": "Está ligado, mas não há onde ver: falta o monitor.",
+      "keyboard": "Ligou, mas como escrever? Falta o teclado.",
+      "mouse": "Ligou, mas falta o mouse para apontar.",
+      "cordWall": "Nada aconteceu: falta ligar na tomada.",
+      "cordTower": "Nada aconteceu: o cabo de força não está na fonte.",
+      "videoScreen": "Tela preta: o cabo de vídeo não está no monitor.",
+      "videoTower": "Tela preta: o cabo de vídeo não está no computador."
+    },
+    "end": {
+      "name": "Você montou sem dica!",
+      "text": "Erros no caminho: {errors}. Você já sabe montar. Agora vamos ver o que faz as peças trabalharem."
+    },
+    "toBlink": "Leve a peça até o lugar que está piscando."
+  },
+  "parts": {
+    "board": {
+      "short": "Placa-mãe",
+      "name": "Placa-mãe",
+      "text": "É a base. Todas as peças se ligam nela e conversam por ela.",
+      "task": "Pegue a placa verde grande e coloque dentro da caixa."
+    },
+    "cpu": {
+      "short": "Processador",
+      "name": "Processador (CPU)",
+      "text": "É quem faz as contas e segue as ordens. O celular também tem um.",
+      "task": "Pegue o quadradinho prateado. O canto dourado dele tem que ficar do mesmo lado do canto dourado da placa."
+    },
+    "cooler": {
+      "short": "Ventilador",
+      "name": "Ventilador do processador (cooler)",
+      "text": "Tira o calor do processador. Sabe quando o celular esquenta? Aqui o calor é maior.",
+      "task": "Coloque o ventilador em cima do processador."
+    },
+    "ram": {
+      "short": "Memória",
+      "name": "Memória (RAM)",
+      "text": "Guarda o que está em uso agora, como a mesa onde você trabalha. Desligou, ela esvazia.",
+      "task": "Pegue a plaquinha comprida. Veja o corte na faixa dourada antes de encaixar."
+    },
+    "ssd": {
+      "short": "Armazenamento",
+      "name": "Armazenamento (SSD)",
+      "text": "É a gaveta: as fotos e os programas ficam aqui mesmo com tudo desligado.",
+      "task": "Pegue a plaquinha pequena e fina e coloque na placa-mãe."
+    },
+    "gpu": {
+      "short": "Placa de vídeo",
+      "name": "Placa de vídeo",
+      "text": "Desenha as imagens que aparecem na tela. Os jogos pesados dependem dela.",
+      "task": "Pegue a placa grande com dois ventiladores e leve ao encaixe comprido."
+    },
+    "psu": {
+      "short": "Fonte",
+      "name": "Fonte",
+      "text": "Faz o papel do carregador do celular: pega a energia da tomada e entrega do jeito que as peças aguentam.",
+      "task": "Pegue a caixa de metal com etiqueta amarela e coloque no canto do gabinete."
+    },
+    "cable": {
+      "short": "Cabo de energia",
+      "name": "Cabo de energia da placa",
+      "text": "Leva a energia da fonte até a placa-mãe.",
+      "task": "Ligue o conector branco na placa-mãe."
+    },
+    "monitor": {
+      "short": "Monitor",
+      "name": "Monitor",
+      "text": "Mostra o que o computador faz.",
+      "task": "Coloque o monitor na mesa."
+    },
+    "keyboard": {
+      "short": "Teclado",
+      "name": "Teclado",
+      "text": "Por ele você escreve.",
+      "task": "Coloque o teclado na frente do monitor."
+    },
+    "mouse": {
+      "short": "Mouse",
+      "name": "Mouse",
+      "text": "Você mexe e a seta mexe na tela. Os dois botões clicam, e a rodinha rola a tela, como o dedo faz no celular.",
+      "task": "Coloque o mouse do lado do teclado."
+    },
+    "videoScreen": {
+      "short": "Vídeo → monitor",
+      "task": "O cabo de vídeo leva a imagem. Pegue uma ponta e ligue na lateral do monitor."
+    },
+    "videoTower": {
+      "short": "Vídeo → computador",
+      "name": "Cabo de vídeo",
+      "text": "Leva a imagem do gabinete até o monitor. De verdade, essa entrada fica atrás do computador.",
+      "task": "Agora pegue a outra ponta e ligue no gabinete."
+    },
+    "cordTower": {
+      "short": "Força → fonte",
+      "task": "O cabo de força traz energia. Ligue primeiro a ponta escura na fonte."
+    },
+    "cordWall": {
+      "short": "Força → tomada",
+      "name": "Cabo de força",
+      "text": "Traz a energia da parede até a fonte. A tomada é sempre a última a ligar.",
+      "task": "Agora ligue a ponta branca na tomada da parede."
+    }
+  },
+  "os": {
+    "what": {
+      "title": "O que é sistema operacional",
+      "intro": "Só com as peças, o computador não sabe fazer nada. O sistema operacional é o programa principal: ele liga as peças aos outros programas. Vamos ver de baixo para cima.",
+      "parts": {
+        "name": "As peças",
+        "text": "Processador, memória e tela: o que você montou."
+      },
+      "system": {
+        "name": "O sistema operacional",
+        "text": "Fica no meio. Cuida das peças, abre os programas, guarda as coisas e faz muito mais."
+      },
+      "apps": {
+        "name": "Os programas",
+        "text": "Jogo, conversa, câmera. No celular chamamos de aplicativos. Eles pedem as coisas ao sistema."
+      }
+    },
+    "four": {
+      "title": "Os quatro mais usados",
+      "intro": "Cada sistema tem seu dono e seu jeito. Dois são mais de celular e dois mais de computador.",
+      "android": {
+        "name": "Android",
+        "text": "Feito pelo Google. Muitas marcas de celular usam. Por dentro ele usa Linux, que você vai ver já já. Você mexe tocando."
+      },
+      "ios": {
+        "name": "iOS",
+        "text": "Feito pela Apple. Só funciona nos celulares da Apple, o iPhone. Também se usa tocando. Os computadores da Apple usam outro, o macOS."
+      },
+      "windows": {
+        "name": "Windows",
+        "text": "Feito pela Microsoft. É o mais comum nos computadores. Você usa mouse e teclado."
+      },
+      "linux": {
+        "name": "Linux",
+        "text": "Feito por muita gente junta, no mundo todo. Existem várias versões. Você usa mouse e teclado, e dá para mandar muita coisa só digitando."
+      }
+    },
+    "phone": {
+      "title": "No celular",
+      "intro": "O sistema do celular faz muita coisa. Vamos ver três. Aqui o dedo manda.",
+      "call": {
+        "name": "1. Ligar",
+        "text": "O sistema usa o microfone, o alto-falante e a antena para a sua voz ir e voltar."
+      },
+      "agenda": {
+        "name": "2. Agenda",
+        "text": "Guarda nomes, números e compromissos, e avisa na hora certa."
+      },
+      "photo": {
+        "name": "3. Tirar foto",
+        "text": "O sistema acende a câmera, mostra na tela e guarda a foto."
+      }
+    },
+    "pc": {
+      "title": "No computador",
+      "intro": "O sistema do computador também faz muita coisa. Vamos ver três que combinam com ele.",
+      "write": {
+        "name": "1. Escrever muito",
+        "text": "Com o teclado e as duas mãos, texto grande sai bem mais rápido."
+      },
+      "folders": {
+        "name": "2. Organizar em pastas",
+        "text": "Cada coisa que você guarda é um arquivo. Pastas juntam os arquivos, como gavetas."
+      },
+      "windows": {
+        "name": "3. Várias janelas",
+        "text": "Dá para ver várias coisas lado a lado, cada uma na sua janela."
+      },
+      "keyboard": {
+        "name": "Dica",
+        "text": "Para escrever textos grandes e programar, que é dar ordens ao computador, o teclado costuma ser melhor. Mais para a frente vamos treinar isso com o computador."
+      }
+    },
+    "winlinux": {
+      "title": "Windows e Linux",
+      "intro": "Os dois rodam em computadores como o que você montou. Mas são diferentes.",
+      "windows": {
+        "name": "Windows é pago",
+        "text": "Muitas vezes o preço já vem junto no computador novo."
+      },
+      "linux": {
+        "name": "Linux é gratuito",
+        "text": "Qualquer pessoa pode baixar, usar e até mudar, sem pagar."
+      },
+      "program": {
+        "name": "Programa de um lado",
+        "text": "Um programa feito para Windows não roda sozinho no Linux. O contrário também não."
+      },
+      "translator": {
+        "name": "O tradutor",
+        "text": "Hoje existem tradutores. O Proton faz muitos jogos de Windows rodarem no Linux. Não todos: alguns, com proteção contra trapaça, não abrem."
+      },
+      "handheld": {
+        "name": "Steam Deck",
+        "text": "Antes diziam que Linux era péssimo para jogos. Hoje funciona bem. O Steam Deck é um videogame de mão com Linux que roda muitos jogos de Windows."
+      },
+      "question": {
+        "name": "Pergunta",
+        "text": "Um programa de Windows roda sozinho no Linux, sem tradutor?",
+        "wrong": "Pense no bloco que foi e voltou."
+      },
+      "yes": "Roda sim",
+      "no": "Não roda"
+    }
+  },
+  "net": {
+    "names": {
+      "phone": "Seu celular",
+      "router": "Roteador",
+      "cable": "Cabo",
+      "server": "Servidor",
+      "book": "DNS",
+      "prize": "Prêmio",
+      "password": "Senha",
+      "stranger": "Desconhecido"
+    },
+    "how": {
+      "title": "Como a internet funciona",
+      "intro": "A internet é um monte de computadores ligados uns aos outros. Vamos seguir um pedido seu.",
+      "phone": {
+        "name": "1. Você pede",
+        "text": "Você abre um vídeo. O celular manda um pedido pelo ar, por wifi."
+      },
+      "router": {
+        "name": "2. O roteador",
+        "text": "O roteador pega o pedido e manda para a rua."
+      },
+      "cable": {
+        "name": "3. O caminho",
+        "text": "O pedido viaja por cabos compridos. Alguns passam por baixo do mar."
+      },
+      "server": {
+        "name": "4. O servidor",
+        "text": "Servidor é um computador que fica sempre ligado, guardando coisas. Ele acha o vídeo e manda de volta."
+      }
+    },
+    "address": {
+      "title": "Números e nomes",
+      "intro": "Para a carta chegar, a casa precisa de endereço. Na internet também.",
+      "ip": {
+        "name": "IP, o número",
+        "text": "Todo computador na internet tem um número, o IP. É como o endereço da casa."
+      },
+      "dns": {
+        "name": "DNS, a agenda",
+        "text": "Você não decora o telefone de todo mundo: procura o nome na agenda. O DNS é a agenda da internet: troca o nome pelo IP."
+      },
+      "visit": {
+        "name": "O caminho todo",
+        "text": "Você digita o nome. O DNS responde o número. O celular vai até o servidor, e a página volta."
+      },
+      "question": {
+        "name": "Pergunta",
+        "text": "Quem troca o nome pelo número?",
+        "wrong": "Pense na agenda do celular."
+      },
+      "dnsName": "O DNS",
+      "routerName": "O roteador"
+    },
+    "danger": {
+      "title": "Os perigos",
+      "intro": "Você está aprendendo pela internet, e ela é muito útil. Mas tem gente que usa para enganar.",
+      "prize": {
+        "name": "Prêmio de mentira",
+        "text": "Ninguém dá celular de graça por mensagem. Isso é golpe: querem que você clique no link, um atalho para outra página."
+      },
+      "password": {
+        "name": "Pedido de senha",
+        "text": "Senha é a chave da sua conta. Quem pede com pressa ou com susto quer roubar."
+      },
+      "stranger": {
+        "name": "Estranho",
+        "text": "Na internet qualquer um pode dizer que é outra pessoa. Não conte onde mora nem mande foto."
+      },
+      "care": {
+        "name": "Três cuidados",
+        "text": "Não clique com pressa. Não passe a senha. Em dúvida ou com medo, chame um adulto de confiança."
+      },
+      "question": {
+        "name": "Pergunta",
+        "text": "Chegou: \"Você ganhou um prêmio, clique aqui!\". O que você faz?",
+        "wrong": "Prêmio que aparece do nada é golpe."
+      },
+      "click": "Clico para ver",
+      "tell": "Não clico e aviso um adulto"
+    }
+  },
+  "logic": {
+    "on": "ligada",
+    "off": "desligada",
+    "names": {
+      "switch": "Interruptor",
+      "light": "Lâmpada",
+      "lever": "Alavanca",
+      "leverA": "Alavanca A",
+      "leverB": "Alavanca B",
+      "lamp": "Lâmpada",
+      "block": "Bloco",
+      "dust": "Redstone",
+      "chip": "Processador",
+      "rule": "Regra"
+    },
+    "switch": {
+      "title": "Ligado e desligado",
+      "intro": "Lógica é pensar passo a passo. Começa com algo que você já faz: acender a luz.",
+      "on": {
+        "name": "Ligada",
+        "text": "Você apertou e a luz acendeu."
+      },
+      "off": {
+        "name": "Desligada",
+        "text": "Apertou de novo e apagou. Só existem esses dois jeitos. O computador pensa assim: 1 é ligado, 0 é desligado."
+      }
+    },
+    "craft": {
+      "title": "Minecraft e redstone",
+      "intro": "Minecraft é um jogo em que o mundo é feito de blocos, e você monta o que quiser. Nele existe a redstone, que serve para fazer máquinas.",
+      "block": {
+        "name": "Bloco",
+        "text": "Tudo no jogo é feito de blocos, como este."
+      },
+      "dust": {
+        "name": "Redstone",
+        "text": "É um pó vermelho. Uma linha dele leva energia, como um fio."
+      },
+      "lever": {
+        "name": "Alavanca",
+        "text": "É o interruptor do jogo. Ligou, a energia corre pela linha e acende a lâmpada."
+      }
+    },
+    "or": {
+      "title": "OU",
+      "intro": "Uma casa com duas campainhas: se apertar uma OU a outra, toca. Aqui são duas alavancas, A e B, e uma lâmpada.",
+      "a": {
+        "name": "Só A",
+        "text": "Uma já basta: a lâmpada acendeu."
+      },
+      "both": {
+        "name": "A e B",
+        "text": "Com as duas ligadas, continua acesa."
+      },
+      "b": {
+        "name": "Só B",
+        "text": "Desligou A, mas B segura a lâmpada acesa."
+      },
+      "none": {
+        "name": "Nenhuma",
+        "text": "Só apaga quando as duas estão desligadas. Isso é o OU: pelo menos uma."
+      },
+      "question": {
+        "name": "Pergunta",
+        "text": "A está desligada e B está ligada. O que a lâmpada faz?",
+        "wrong": "No OU, uma já basta."
+      }
+    },
+    "not": {
+      "title": "NÃO",
+      "intro": "NÃO é o contrário. Como a luz da geladeira: porta fechada, luz apagada. Aqui a tocha vermelha inverte.",
+      "on": {
+        "name": "Ligou, apagou",
+        "text": "A alavanca dá energia ao bloco. A tocha presa nele apaga, e a lâmpada também."
+      },
+      "off": {
+        "name": "Desligou, acendeu",
+        "text": "Sem energia no bloco, a tocha volta a acender. Isso é o NÃO: sai o contrário do que entra."
+      },
+      "question": {
+        "name": "Pergunta",
+        "text": "A alavanca está ligada. O que a lâmpada faz?",
+        "wrong": "No NÃO, sai o contrário."
+      }
+    },
+    "and": {
+      "title": "E",
+      "intro": "Para sair de casa você precisa da chave E do portão aberto. Com um só, não sai. Aqui, a lâmpada quer as duas alavancas.",
+      "a": {
+        "name": "Só A",
+        "text": "Uma só não basta: continua apagada."
+      },
+      "both": {
+        "name": "A e B",
+        "text": "Agora sim: as duas ligadas, a lâmpada acende."
+      },
+      "b": {
+        "name": "Só B",
+        "text": "Desligou A e apagou. Isso é o E: precisa de todas."
+      },
+      "torches": {
+        "name": "Como funciona no jogo",
+        "text": "São três tochas. Cada tocha de cima fica acesa enquanto a sua alavanca está desligada, e isso apaga a tocha da frente. Só com as duas de cima apagadas a da frente acende."
+      },
+      "question": {
+        "name": "Pergunta",
+        "text": "A está ligada e B está desligada. O que a lâmpada faz?",
+        "wrong": "No E, precisa das duas."
+      }
+    },
+    "end": {
+      "title": "Do jogo para o computador",
+      "intro": "Com OU, NÃO e E dá para construir muita coisa. Vamos ver onde eles estão de verdade.",
+      "chip": {
+        "name": "Dentro do processador",
+        "text": "O processador é feito de bilhões dessas portas, bem pequenas, ligando e desligando. Todas as contas saem daí."
+      },
+      "python": {
+        "name": "Se isso, então aquilo",
+        "text": "Programar também é lógica: \"se chover, leve o guarda-chuva\". Depois você vai escrever regras assim numa linguagem chamada Python."
+      },
+      "bye": "Fim por enquanto",
+      "byeText": "Você viu o que é um computador, montou um, conheceu os sistemas, a internet e a lógica. Parabéns!"
+    }
+  },
+  "screens": {
+    "hello": [
+      "Olá!",
+      "O computador ligou."
+    ],
+    "laptop": "Notebook",
+    "tablet": "Tablet",
+    "tv": "TV",
+    "ssd": "SSD 500 GB",
+    "psu": "FONTE 500 W",
+    "game": "jogo",
+    "translator": "Proton",
+    "hi": [
+      "oi"
+    ],
+    "site": [
+      "exemplo.com"
+    ],
+    "book": [
+      "nome → número",
+      "exemplo.com",
+      "203.0.113.7"
+    ],
+    "call": [
+      "✆",
+      "Chamando…"
+    ],
+    "agenda": [
+      "Agenda",
+      "seg: escola",
+      "sex: médico"
+    ],
+    "photo": [
+      "◉",
+      "Foto tirada"
+    ],
+    "write": [
+      "Era uma vez um texto",
+      "bem comprido, escrito",
+      "no teclado…"
+    ],
+    "folders": [
+      "Escola    Fotos    Músicas"
+    ],
+    "windows": [
+      "[ texto ]  [ vídeo ]  [ conversa ]"
+    ],
+    "prize": [
+      "Parabéns!",
+      "Você ganhou",
+      "um celular.",
+      "CLIQUE",
+      "AQUI"
+    ],
+    "password": [
+      "Sua conta",
+      "vai sumir.",
+      "Mande a",
+      "senha."
+    ],
+    "stranger": [
+      "Oi! Sou",
+      "seu amigo",
+      "novo. Onde",
+      "você mora?"
+    ],
+    "rule": [
+      "se chover:",
+      "    levar guarda-chuva"
+    ]
+  },
+  "meta": {
+    "title": "Curso de computador · Autonomia Tecnológica",
+    "description": "Curso aberto e em 3D para começar do zero: o computador, a montagem, o sistema operacional, a internet e a lógica."
+  }
+}
