@@ -32,7 +32,8 @@
       "manifesto": "manifesto",
       "projects": "projetos"
     },
-    "graph": "grafo"
+    "graph": "grafo",
+    "course": "curso"
   },
   "format": {
     "date": "%d/%m/%Y"

@@ -14,6 +14,7 @@ The About page (templates/pages/about.html) shows the private photo, when the bu
 the author's profile links. The photo is copied to dist/ only when it is given.
 """
 
+import json
 import re
 import shutil
 import unicodedata
@@ -30,6 +31,7 @@ from mdit_py_plugins.footnote import footnote_plugin
 from .config import (
     CHANNEL_PROFILES,
     CONTENT_LICENSE_URL,
+    DEFAULT_LOCALE,
     PAGES,
     IDENTITY_AUTHOR_URL,
     PERSON_PROFILES,
@@ -43,6 +45,7 @@ from .config import (
     STYLESHEETS,
 )
 from .content import BuildError, Entry, reading_minutes
+from .course import course_files, course_locales, course_page
 from .graph import EXTERNAL_LINK_PREFIX, GRAPH_RELATIVE_PATH, Graph, dependencies, read_graph
 from .graph_layout import layout_graph, map_payload
 
@@ -437,6 +440,29 @@ def find_broken_links(texts: dict[str, str], files: set[str], site_url: str) -> 
     return broken
 
 
+def short_links(paths: set[str], prefix: str, absolute) -> dict[str, str]:
+    """Addresses without language, like /manifesto/, that lead to the page in the default one.
+
+    The script keeps the query and the fragment; the refresh covers who has scripts off.
+    """
+    pages = {}
+    for path in sorted(paths):
+        if not path.startswith(f"{prefix}/") or not path.endswith("/index.html"):
+            continue
+        short = path.removeprefix(f"{prefix}/")
+        if short in paths or short == "index.html":
+            continue
+        target = "/" + path.removesuffix("index.html")
+        pages[short] = (
+            '<!doctype html>\n<meta charset="utf-8">\n'
+            f'<link rel="canonical" href="{escapeHtml(absolute(target))}">\n'
+            f'<script>location.replace({json.dumps(target)} + location.search + location.hash)</script>\n'
+            f'<noscript><meta http-equiv="refresh" content="0; url={escapeHtml(target)}"></noscript>\n'
+            f'<a href="{escapeHtml(target)}">{escapeHtml(target)}</a>\n'
+        )
+    return pages
+
+
 def about_people(strings: dict, locale: str, photo: Path | None) -> list[dict]:
     """The people of the About page: today only the author, with the photo when the build has it."""
     return [{
@@ -600,6 +626,10 @@ def build_site(
         for key in PAGES:
             segment = lookup(locales[locale], f"url.pages.{key}", locale)
             add(("page", locale, key), f"/{slug(locale)}/{segment}/")
+    with_course = course_locales(root, active)
+    for locale in with_course:
+        segment = lookup(locales[locale], "url.course", locale)
+        add(("course", locale, ""), f"/{slug(locale)}/{segment}/")
     # The hidden screensaver: no language, not in the navigation, the sitemap or the feed.
     add(("screensaver", "", ""), "/screensaver/")
     # The knowledge graph page always exists, empty while the graph has no topics. Each topic has its own route, a fragment of the page.
@@ -958,6 +988,17 @@ def build_site(
         sections=llms_sections,
     )
     texts["robots.txt"] = env.get_template("robots.txt").render(sitemap_url=absolute("/sitemap.xml"))
+    for locale in with_course:
+        url = routes[("course", locale, "")]
+        page, _ = course_page(root, locale, tag(locale), absolute(url), lookup(locales[locale], "site.name", locale))
+        texts[html_path(url)] = page
+        copies.update(course_files(root, locale, tag(locale), url.strip("/")))
+        sitemap.append({"loc": absolute(url), "lastmod": None})
+        html_count += 1
+    # After every page is rendered, so that each one gets its short address.
+    short = short_links(set(texts), slug(DEFAULT_LOCALE), absolute)
+    texts.update(short)
+    html_count += len(short)
     texts["sitemap.xml"] = env.get_template("sitemap.xml").render(urls=sitemap)
 
     out_dir = root / OUTPUT_DIR
