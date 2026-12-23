@@ -1,0 +1,112 @@
+/*
+ * Design tokens. The only place where colors, font families and durations are written.
+ * Everything else reads them with var(--token).
+ *
+ * Schemes:
+ *   - dark is the default and the reference: the values on :root below.
+ *   - light applies when the visitor's system asks for it, unless the visitor
+ *     forced dark with data-theme="dark" on :root.
+ *   - data-theme="light" on :root forces light, whatever the system says.
+ *
+ * The palette is flat: one purple for the mark and the controls, no gradient or glow.
+ *
+ * Rationale for each rule: see DESIGN.md.
+ */
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("../assets/fonts/quicksand-variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fonts/nunito-sans-variable.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts. Titles are provisional (Quicksand); swap the variable to change them. */
+  --font-title: "Quicksand", system-ui, sans-serif;
+  --font-text: "Nunito Sans", system-ui, sans-serif;
+  --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Motion. One duration for the page transition: the content crossfade and the vortex fade start
+     together and last the same. The router and vortex.js read this token, so the two can never
+     drift apart. The header has no background of its own. */
+  --duration-page: 0.25s;
+
+  /* Dark scheme (default and reference). Flat surfaces: no gradient, no glow and no shadow. */
+  color-scheme: dark;
+  --color-bg: #14101f;
+  --color-surface: #1f1730;
+  --color-surface-elevated: #2a1b45;
+  --color-surface-brand: #4c1d95;
+  --color-text: #ffffff;
+  --color-text-muted: #b9b4c7;
+  --color-accent: #7c3aed;
+  --color-on-accent: #ffffff;
+  --color-on-brand: #ffffff;
+  --color-accent-text: #a78bfa;
+  --color-link: #a78bfa;
+  --color-link-hover: #c4b5fd;
+  --color-border: #3a2a55;
+  --color-border-strong: #b9b4c7;
+  --color-focus: #a78bfa;
+  --color-dep-strong: #d2bbff;
+  --color-dep-weak: #816daa;
+  /* Button fill: one solid color, no gradient, no shadow. Its text is --color-on-accent. */
+  --color-button: #7c3aed;
+}
+
+/* Light scheme, when the system asks for it and the visitor did not force dark. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --color-bg: #f7f3ff;
+    --color-surface: #f3edff;
+    --color-surface-elevated: #ffffff;
+    --color-surface-brand: #4c1d95;
+    --color-text: #1a1a1a;
+    --color-text-muted: #5f5a6b;
+    --color-accent: #7c3aed;
+    --color-on-accent: #ffffff;
+    --color-on-brand: #ffffff;
+    --color-accent-text: #7c3aed;
+    --color-link: #7c3aed;
+    --color-link-hover: #4c1d95;
+    --color-border: #ded3f3;
+    --color-border-strong: #5f5a6b;
+    --color-focus: #7c3aed;
+    --color-dep-strong: #4c00a9;
+    --color-dep-weak: #9767f7;
+    --color-button: #7c3aed;
+  }
+}
+
+/* Light scheme, forced by the visitor. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f7f3ff;
+  --color-surface: #f3edff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-brand: #4c1d95;
+  --color-text: #1a1a1a;
+  --color-text-muted: #5f5a6b;
+  --color-accent: #7c3aed;
+  --color-on-accent: #ffffff;
+  --color-on-brand: #ffffff;
+  --color-accent-text: #7c3aed;
+  --color-link: #7c3aed;
+  --color-link-hover: #4c1d95;
+  --color-border: #ded3f3;
+  --color-border-strong: #5f5a6b;
+  --color-focus: #7c3aed;
+  --color-dep-strong: #4c00a9;
+  --color-dep-weak: #9767f7;
+  --color-button: #7c3aed;
+}

@@ -1,0 +1,30 @@
+/* Screensaver page: the vortex background of the site, full window, with the AT symbol centered.
+   Used as a background for videos. src/scripts/vortex.js runs the canvas in full screen and the SVG
+   below stays as the still mark. */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+  cursor: none;
+}
+
+body > canvas[data-vortex] {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.hero__symbol {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 62vmin;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

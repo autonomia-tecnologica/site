@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafo de Conhecimento</title>
+<meta name="description" content="Mapa de tópicos de tecnologia e das ligações entre eles, com trilha de estudo e referências em cada tópico. Os dados estão em JSON, sob CC BY 4.0.">
+<link rel="canonical" href="https://autonomiatecnologica.com.br/pt-br/grafo/">
+<link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/logo/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png" sizes="180x180">
+<link rel="alternate" hreflang="pt-BR" href="https://autonomiatecnologica.com.br/pt-br/grafo/">
+<link rel="alternate" type="application/rss+xml" title="Autonomia Tecnológica" href="https://autonomiatecnologica.com.br/pt-br/feed.xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/styles/base.css">
+<link rel="stylesheet" href="/styles/elements.css">
+<link rel="stylesheet" href="/styles/prose.css">
+<link rel="stylesheet" href="/styles/button.css">
+<link rel="stylesheet" href="/styles/card.css">
+<link rel="stylesheet" href="/styles/hero.css">
+<link rel="stylesheet" href="/styles/about.css">
+<link rel="stylesheet" href="/styles/projects.css">
+<link rel="stylesheet" href="/styles/graph.css">
+<link rel="stylesheet" href="/styles/graph-map.css">
+<link rel="stylesheet" href="/styles/site-header.css">
+<link rel="stylesheet" href="/styles/site-footer.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grafo de Conhecimento">
+<meta property="og:description" content="Mapa de tópicos de tecnologia e das ligações entre eles, com trilha de estudo e referências em cada tópico. Os dados estão em JSON, sob CC BY 4.0.">
+<meta property="og:url" content="https://autonomiatecnologica.com.br/pt-br/grafo/">
+<meta property="og:site_name" content="Autonomia Tecnológica">
+<meta property="og:image" content="https://autonomiatecnologica.com.br/assets/logo/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="Autonomia Tecnológica">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://autonomiatecnologica.com.br/assets/logo/og-image.png">
+<meta property="og:locale" content="pt_BR">
+<script>
+/* Theme button and scripted flag. Without script the page follows the system and the button stays
+   hidden. The saved choice is applied before the page paints; with no saved choice the page follows
+   the system. The scripted flag lets the header hide the mobile panel before the first paint on
+   scripted visits, while keeping the links in the row when script is off. */
+(function () {
+  var root = document.documentElement;
+  var key = "theme";
+  root.setAttribute("data-scripted", "");
+  var dark = window.matchMedia("(prefers-color-scheme: dark)");
+  function read() {
+    try { return localStorage.getItem(key); } catch (error) { return null; }
+  }
+  function write(value) {
+    try { localStorage.setItem(key, value); } catch (error) { /* storage blocked: the choice lasts for this page only */ }
+  }
+  function apply(value) {
+    if (value === "dark" || value === "light") { root.setAttribute("data-theme", value); } else { root.removeAttribute("data-theme"); }
+  }
+  function shown() {
+    var forced = root.getAttribute("data-theme");
+    if (forced === "dark" || forced === "light") { return forced; }
+    return dark.matches ? "dark" : "light";
+  }
+  apply(read());
+  document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("theme-toggle");
+    if (!button) { return; }
+    function show() {
+      button.setAttribute("aria-pressed", String(shown() === "dark"));
+    }
+    button.addEventListener("click", function () {
+      var next = shown() === "dark" ? "light" : "dark";
+      write(next);
+      apply(next);
+      show();
+    });
+    dark.addEventListener("change", show);
+    show();
+    button.hidden = false;
+  });
+})();
+</script>
+<script>
+/* Menu button: below 780 px it opens and closes the navigation panel attached under the header
+   row. A click anywhere outside the panel, a link in it, a page change or Esc closes it. Without
+   script the button stays hidden and the links stay in the header row. */
+(function () {
+  function setOpen(button, open) {
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute("aria-label", button.getAttribute(open ? "data-close-label" : "data-open-label"));
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("menu-toggle");
+    if (!button) { return; }
+    var panel = document.getElementById("menu-panel");
+    function close() { setOpen(button, false); }
+    setOpen(button, false);
+    button.hidden = false;
+    button.addEventListener("click", function () {
+      setOpen(button, button.getAttribute("aria-expanded") !== "true");
+    });
+    document.addEventListener("click", function (event) {
+      if (button.getAttribute("aria-expanded") !== "true" || button.contains(event.target)) { return; }
+      if (panel && panel.contains(event.target) && !(event.target.closest && event.target.closest("a"))) { return; }
+      close();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
+        close();
+        button.focus();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 780) { close(); }
+    });
+    document.addEventListener("page:swap", close);
+  });
+})();
+</script>
+<script type="speculationrules">
+{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
+</script>
+</head>
+<body>
+<a id="skip-link" href="#main">Pular para o conteúdo</a>
+<header class="site-header">
+<a href="/pt-br/"><img src="/assets/logo/logo-on-dark.svg" alt="Autonomia Tecnológica, página inicial" width="1041" height="295"><img src="/assets/logo/logo-on-light.svg" alt="Autonomia Tecnológica, página inicial" width="1041" height="295"></a>
+
+<button type="button" class="site-header__toggle" id="menu-toggle" aria-controls="menu-panel" aria-label="Abrir menu" data-open-label="Abrir menu" data-close-label="Fechar menu" hidden><span></span><span></span><span></span></button>
+<div class="site-header__panel" id="menu-panel">
+<nav aria-label="Navegação principal">
+<ul>
+<li><a href="/pt-br/manifesto/">Manifesto</a></li>
+<li><a href="/pt-br/artigos/">Artigos</a></li>
+<li><a href="/pt-br/grafo/" aria-current="page">Grafo de Conhecimento</a></li>
+<li><a href="/pt-br/projetos/">Projetos</a></li>
+<li><a href="/pt-br/quem-somos/">Sobre</a></li>
+
+</ul>
+</nav>
+
+</div>
+
+<button type="button" id="theme-toggle" aria-label="Tema escuro" aria-pressed="false" hidden>
+<svg data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+<svg data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+</button>
+</header>
+<main id="main" tabindex="-1">
+
+<article class="prose" data-page="graph">
+<h1>Grafo de Conhecimento</h1>
+<p data-graph-intro>Cada bloco é um assunto de tecnologia, e cada seta vai do que se estuda antes para o assunto que ele apoia; assuntos ligados ficam perto uns dos outros. Escolha um bloco para ver o que o assunto é, as referências e o que estudar antes.</p>
+<div data-graph>
+<div data-map>
+<div data-graph-tools role="group" aria-label="Controles do mapa" aria-controls="graph-canvas">
+<div data-graph-search role="search">
+<label for="graph-search">Buscar assunto</label>
+<input id="graph-search" type="search" autocomplete="off" spellcheck="false" aria-describedby="graph-search-status">
+<ul data-search-results aria-label="Assuntos encontrados" data-count="{count} assuntos encontrados." data-none="Nenhum assunto encontrado." hidden></ul>
+<p id="graph-search-status" data-sr-only aria-live="polite"></p>
+</div>
+<button type="button" data-action="zoom-in" aria-label="Aproximar" title="Aproximar">+</button>
+<button type="button" data-action="zoom-out" aria-label="Afastar" title="Afastar">−</button>
+<button type="button" data-action="rotate">Girar</button>
+<button type="button" data-action="fit">Ver tudo</button>
+<button type="button" data-action="fit-focus" disabled>Ver vizinhança</button>
+</div>
+<div data-canvas-wrap>
+<canvas id="graph-canvas" data-canvas tabindex="0" role="application" aria-roledescription="mapa navegável" aria-label="Mapa do grafo de conhecimento" aria-describedby="graph-keys"></canvas>
+<canvas data-minimap aria-hidden="true"></canvas>
+</div>
+<p id="graph-keys" data-graph-keys>Arraste para mover o mapa; com Shift, arrastar gira o mapa; use a roda do mouse ou dois dedos para aproximar. Clique num bloco ou no nome dele para abrir o assunto. No teclado: as setas passam de um assunto aos vizinhos, Enter abre o assunto, Esc fecha, + e − aproximam e afastam, R gira o mapa.</p>
+<p data-sr-only aria-live="polite" data-graph-status data-template-focus="{title}. {before} pré-requisitos, apoia o estudo de {after}. Enter abre."></p>
+</div>
+<script type="application/json" data-graph-map>{"edges": [0, 14, 1, 0, 19, 1, 0, 21, 1, 0, 27, 1, 0, 29, 1, 1, 0, 1, 1, 13, 1, 2, 3, 1, 2, 7, 1, 2, 8, 1, 2, 9, 1, 2, 10, 1, 2, 16, 1, 3, 11, 0, 3, 16, 0, 4, 6, 0, 4, 11, 0, 4, 13, 0, 4, 19, 0, 5, 4, 0, 5, 6, 1, 5, 9, 0, 5, 12, 1, 5, 13, 0, 7, 9, 0, 7, 10, 0, 7, 11, 1, 8, 9, 0, 8, 10, 0, 9, 11, 1, 9, 16, 0, 10, 16, 0, 12, 9, 0, 13, 14, 0, 14, 29, 0, 15, 16, 1, 15, 20, 0, 17, 18, 1, 17, 30, 0, 19, 20, 1, 19, 21, 0, 20, 21, 0, 20, 28, 1, 22, 23, 1, 23, 24, 0, 23, 25, 1, 24, 25, 0, 24, 26, 1, 24, 27, 0, 24, 29, 0, 25, 26, 0], "id": [9, 10, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], "refs": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "s": [0.96, 0.96, 0.95, 0.89, 0.98, 1.0, 0.84, 0.9, 0.9, 0.93, 0.89, 0.89, 0.89, 0.92, 0.87, 0.89, 0.9, 0.84, 0.81, 0.9, 0.89, 0.87, 0.92, 0.92, 0.9, 0.87, 0.84, 0.84, 0.81, 0.87, 0.81], "title": ["LLM", "Matriz (matem\u00e1tica)", "Seguran\u00e7a da Informa\u00e7\u00e3o", "Seguran\u00e7a de Aplica\u00e7\u00f5es", "Intelig\u00eancia Artificial", "Grafo (matem\u00e1tica)", "Grafo de Conhecimento", "Vulnerabilidade", "Invent\u00e1rio de Ativos", "Superf\u00edcie de Ataque", "An\u00e1lise de Riscos", "Teste de Invas\u00e3o", "Explos\u00e3o Combinat\u00f3ria (matem\u00e1tica)", "Rede Neural Artificial", "Amostragem de Tokens", "Arquitetura de Software", "Arquitetura de Seguran\u00e7a", "Conjunto de Instru\u00e7\u00f5es", "Linguagem Assembly", "Agente de IA", "Harness ag\u00eantico", "Vibe coding", "Data center", "Computa\u00e7\u00e3o em nuvem", "Depend\u00eancia de fornecedor", "Tecnofeudalismo", "Soberania tecnol\u00f3gica", "Modelo aberto (open weights)", "Agent Client Protocol (ACP)", "Subs\u00eddio de tokens", "Bootstrap"], "x": [11.78, 7.05, 24.96, 23.93, 4.89, 8.27, 7.38, 26.24, 23.12, 18.0, 29.82, 17.39, 16.49, 8.54, -2.05, 17.95, 23.93, 9.3, 4.04, 7.9, 8.91, 10.56, 3.77, 9.46, 11.82, 1.13, 0.36, 8.94, 9.04, -2.05, 8.35], "y": [-6.06, -6.55, -9.71, -1.72, -5.21, -19.35, -19.61, -9.14, -18.31, -12.03, -9.7, -6.09, -21.8, -12.42, -9.5, -4.4, -9.21, 22.38, 22.78, -9.27, -9.66, -0.84, 7.46, 7.56, 7.67, 5.29, 3.6, 0.26, -7.76, -3.97, 17.13], "z": [0.63, 6.66, -2.62, -3.19, 0.15, 0.74, -4.81, 3.65, -1.65, -0.64, -2.73, -2.17, -0.97, -0.02, 0.18, -13.49, -12.8, -14.89, -15.16, -8.11, -13.59, -13.85, -10.95, -7.04, -0.77, -2.2, 3.77, 0.04, -19.18, -3.1, -14.89]}</script>
+<div data-list>
+<ul>
+<li><a href="#9">LLM</a></li>
+<li><a href="#10">Matriz (matemática)</a></li>
+<li><a href="#14">Segurança da Informação</a></li>
+<li><a href="#15">Segurança de Aplicações</a></li>
+<li><a href="#16">Inteligência Artificial</a></li>
+<li><a href="#17">Grafo (matemática)</a></li>
+<li><a href="#18">Grafo de Conhecimento</a></li>
+<li><a href="#19">Vulnerabilidade</a></li>
+<li><a href="#20">Inventário de Ativos</a></li>
+<li><a href="#21">Superfície de Ataque</a></li>
+<li><a href="#22">Análise de Riscos</a></li>
+<li><a href="#23">Teste de Invasão</a></li>
+<li><a href="#24">Explosão Combinatória (matemática)</a></li>
+<li><a href="#25">Rede Neural Artificial</a></li>
+<li><a href="#26">Amostragem de Tokens</a></li>
+<li><a href="#27">Arquitetura de Software</a></li>
+<li><a href="#28">Arquitetura de Segurança</a></li>
+<li><a href="#29">Conjunto de Instruções</a></li>
+<li><a href="#30">Linguagem Assembly</a></li>
+<li><a href="#31">Agente de IA</a></li>
+<li><a href="#32">Harness agêntico</a></li>
+<li><a href="#33">Vibe coding</a></li>
+<li><a href="#34">Data center</a></li>
+<li><a href="#35">Computação em nuvem</a></li>
+<li><a href="#36">Dependência de fornecedor</a></li>
+<li><a href="#37">Tecnofeudalismo</a></li>
+<li><a href="#38">Soberania tecnológica</a></li>
+<li><a href="#39">Modelo aberto (open weights)</a></li>
+<li><a href="#40">Agent Client Protocol (ACP)</a></li>
+<li><a href="#41">Subsídio de tokens</a></li>
+<li><a href="#42">Bootstrap</a></li>
+
+</ul>
+</div>
+<div data-panel>
+<a href="#" data-close>Fechar</a>
+<fieldset data-trail-filter hidden>
+<legend>Mostrar na trilha</legend>
+<label><input type="radio" name="trail-filter" value="strong"> Só os necessários</label>
+<label><input type="radio" name="trail-filter" value="all" checked> Todos</label>
+</fieldset>
+<template data-trail-template><div data-trail-block>
+<h3>Trilha de estudo</h3>
+<ol data-trail></ol>
+</div></template>
+<template data-trail-step><li><a href="#"></a>, <span data-required>necessário</span><span data-recommended>recomendado</span></li></template>
+<article id="9" data-node>
+<h2>LLM</h2>
+<p>Modelo de linguagem de grande porte: rede neural treinada sobre grandes volumes de texto para prever o próximo token; base dos assistentes de texto.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#10">Matriz (matemática)</a>, necessário</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#26">Amostragem de Tokens</a></li>
+<li><a href="#31">Agente de IA</a></li>
+<li><a href="#33">Vibe coding</a></li>
+<li><a href="#39">Modelo aberto (open weights)</a></li>
+<li><a href="#41">Subsídio de tokens</a></li>
+
+</ul>
+
+</article>
+<article id="10" data-node>
+<h2>Matriz (matemática)</h2>
+<p>Arranjo retangular de números organizado em linhas e colunas; operações (soma, multiplicação) e uso na representação de dados e de transformações lineares.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#9">LLM</a></li>
+<li><a href="#25">Rede Neural Artificial</a></li>
+
+</ul>
+
+</article>
+<article id="14" data-node>
+<h2>Segurança da Informação</h2>
+<p>Área que protege a informação e os sistemas que a tratam. Busca preservar três propriedades: confidencialidade (só quem tem autorização acessa), integridade (nada é alterado sem autorização) e disponibilidade (a informação está acessível quando necessária). A família de normas ISO/IEC 27000 é a referência internacional da área.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/vRIy0tH0Ym4" target="_blank" rel="noopener">Introdução ao Autonomia Tecnológica<span data-sr-only>, abre em nova aba</span></a></li>
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#15">Segurança de Aplicações</a></li>
+<li><a href="#19">Vulnerabilidade</a></li>
+<li><a href="#20">Inventário de Ativos</a></li>
+<li><a href="#21">Superfície de Ataque</a></li>
+<li><a href="#22">Análise de Riscos</a></li>
+<li><a href="#28">Arquitetura de Segurança</a></li>
+
+</ul>
+
+</article>
+<article id="15" data-node>
+<h2>Segurança de Aplicações</h2>
+<p>Parte da segurança da informação voltada ao software. Reúne práticas de projeto, código, teste e operação que evitam, encontram e corrigem vulnerabilidades (falhas que alguém pode explorar) em aplicações, como injeção de comandos e controle de acesso quebrado. O OWASP Top 10 é uma lista pública das categorias de falha mais comuns em aplicações web.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/vRIy0tH0Ym4" target="_blank" rel="noopener">Introdução ao Autonomia Tecnológica<span data-sr-only>, abre em nova aba</span></a></li>
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#14">Segurança da Informação</a>, necessário</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#23">Teste de Invasão</a></li>
+<li><a href="#28">Arquitetura de Segurança</a></li>
+
+</ul>
+
+</article>
+<article id="16" data-node>
+<h2>Inteligência Artificial</h2>
+<p>Campo da computação que estuda e constrói sistemas capazes de executar tarefas associadas à inteligência humana, como classificar, prever, planejar e gerar texto ou imagem. Inclui a busca em espaços de estados (problemas representados como grafos) e o aprendizado de máquina, do qual os modelos de linguagem de grande porte (LLM) fazem parte.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/vRIy0tH0Ym4" target="_blank" rel="noopener">Introdução ao Autonomia Tecnológica<span data-sr-only>, abre em nova aba</span></a></li>
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="weak"><a href="#17">Grafo (matemática)</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#18">Grafo de Conhecimento</a></li>
+<li><a href="#23">Teste de Invasão</a></li>
+<li><a href="#25">Rede Neural Artificial</a></li>
+<li><a href="#31">Agente de IA</a></li>
+
+</ul>
+
+</article>
+<article id="17" data-node>
+<h2>Grafo (matemática)</h2>
+<p>Estrutura formada por vértices (pontos) e arestas (ligações entre pares de vértices). Num grafo dirigido, cada aresta tem um sentido, de um vértice para outro; um grafo dirigido é acíclico quando nenhum caminho volta ao vértice de onde saiu. Grafos modelam redes, rotas e dependências.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/vRIy0tH0Ym4" target="_blank" rel="noopener">Introdução ao Autonomia Tecnológica<span data-sr-only>, abre em nova aba</span></a></li>
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#16">Inteligência Artificial</a></li>
+<li><a href="#18">Grafo de Conhecimento</a></li>
+<li><a href="#21">Superfície de Ataque</a></li>
+<li><a href="#24">Explosão Combinatória (matemática)</a></li>
+<li><a href="#25">Rede Neural Artificial</a></li>
+
+</ul>
+
+</article>
+<article id="18" data-node>
+<h2>Grafo de Conhecimento</h2>
+<p>Representação de conhecimento em forma de grafo: entidades ou assuntos são os vértices, e as relações entre eles são arestas com um tipo definido. A Wikidata e os dados descritos em RDF, padrão do W3C, são exemplos públicos.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/vRIy0tH0Ym4" target="_blank" rel="noopener">Introdução ao Autonomia Tecnológica<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="weak"><a href="#16">Inteligência Artificial</a>, recomendado</li>
+<li data-strength="strong"><a href="#17">Grafo (matemática)</a>, necessário</li>
+
+</ul>
+
+
+</article>
+<article id="19" data-node>
+<h2>Vulnerabilidade</h2>
+<p>Falha ou fraqueza em um sistema, processo ou controle que pode ser explorada para violar a confidencialidade, a integridade ou a disponibilidade da informação. Diferente de um defeito funcional, que impede o sistema de funcionar, a vulnerabilidade é uma possibilidade de abuso. Vulnerabilidades públicas recebem um identificador CVE e uma nota de gravidade, como a do CVSS.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#14">Segurança da Informação</a>, necessário</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#21">Superfície de Ataque</a></li>
+<li><a href="#22">Análise de Riscos</a></li>
+<li><a href="#23">Teste de Invasão</a></li>
+
+</ul>
+
+</article>
+<article id="20" data-node>
+<h2>Inventário de Ativos</h2>
+<p>Registro atualizado dos ativos de uma organização (equipamentos, sistemas, software, dados, contas e serviços), com responsável, localização e as ligações entre eles. Sem ele não se sabe o que proteger nem o que está exposto. É o primeiro dos CIS Critical Security Controls e um controle do anexo A da ISO/IEC 27001.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#14">Segurança da Informação</a>, necessário</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#21">Superfície de Ataque</a></li>
+<li><a href="#22">Análise de Riscos</a></li>
+
+</ul>
+
+</article>
+<article id="21" data-node>
+<h2>Superfície de Ataque</h2>
+<p>Conjunto de pontos pelos quais alguém pode tentar entrar em um sistema ou extrair dados dele: interfaces de rede, aplicações, contas, credenciais, dependências de software e integrações. Cresce com o número de componentes e de ligações entre eles, porque uma falha em um componente pode abrir caminho para outro. Reduzi-la, desligando o que não é usado e limitando acessos, é uma prática básica de defesa.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#14">Segurança da Informação</a>, necessário</li>
+<li data-strength="weak"><a href="#17">Grafo (matemática)</a>, recomendado</li>
+<li data-strength="weak"><a href="#19">Vulnerabilidade</a>, recomendado</li>
+<li data-strength="weak"><a href="#20">Inventário de Ativos</a>, recomendado</li>
+<li data-strength="weak"><a href="#24">Explosão Combinatória (matemática)</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#23">Teste de Invasão</a></li>
+<li><a href="#28">Arquitetura de Segurança</a></li>
+
+</ul>
+
+</article>
+<article id="22" data-node>
+<h2>Análise de Riscos</h2>
+<p>Processo que identifica ativos, ameaças e vulnerabilidades e estima, para cada combinação, a probabilidade de um incidente e o impacto que ele causaria, como perda financeira, multa ou parada da operação. O resultado indica quais controles aplicar primeiro. A ISO/IEC 27005 e o NIST SP 800-30 descrevem o processo.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#14">Segurança da Informação</a>, necessário</li>
+<li data-strength="weak"><a href="#19">Vulnerabilidade</a>, recomendado</li>
+<li data-strength="weak"><a href="#20">Inventário de Ativos</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#28">Arquitetura de Segurança</a></li>
+
+</ul>
+
+</article>
+<article id="23" data-node>
+<h2>Teste de Invasão</h2>
+<p>Avaliação autorizada que simula um ataque real contra um sistema ou uma organização para encontrar e explorar vulnerabilidades antes de um atacante (em inglês, penetration test ou pentest). Pode ser manual ou apoiada por ferramentas automatizadas, como scanners, fuzzing e agentes de IA. O resultado é um relatório com as falhas encontradas, o impacto de cada uma e como corrigi-las.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="weak"><a href="#15">Segurança de Aplicações</a>, recomendado</li>
+<li data-strength="weak"><a href="#16">Inteligência Artificial</a>, recomendado</li>
+<li data-strength="strong"><a href="#19">Vulnerabilidade</a>, necessário</li>
+<li data-strength="strong"><a href="#21">Superfície de Ataque</a>, necessário</li>
+
+</ul>
+
+
+</article>
+<article id="24" data-node>
+<h2>Explosão Combinatória (matemática)</h2>
+<p>Crescimento muito rápido, em geral exponencial ou fatorial, do número de combinações ou caminhos possíveis quando cada passo abre várias escolhas. Num grafo em que cada vértice leva a b outros, há b^d caminhos de comprimento d a partir de um vértice. No xadrez, o número de partidas possíveis é estimado em cerca de 10^120 (número de Shannon), o que torna impossível percorrer todas.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#17">Grafo (matemática)</a>, necessário</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#21">Superfície de Ataque</a></li>
+
+</ul>
+
+</article>
+<article id="25" data-node>
+<h2>Rede Neural Artificial</h2>
+<p>Modelo computacional formado por camadas de unidades (neurônios artificiais) ligadas por conexões com pesos numéricos. A entrada atravessa as camadas como uma sequência de multiplicações de matrizes seguidas de funções não lineares, até gerar a saída; os pesos são ajustados no treinamento a partir de exemplos. É a base do aprendizado profundo e dos LLM.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#10">Matriz (matemática)</a>, necessário</li>
+<li data-strength="weak"><a href="#16">Inteligência Artificial</a>, recomendado</li>
+<li data-strength="weak"><a href="#17">Grafo (matemática)</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#26">Amostragem de Tokens</a></li>
+
+</ul>
+
+</article>
+<article id="26" data-node>
+<h2>Amostragem de Tokens</h2>
+<p>Etapa em que um LLM escolhe o próximo token a partir da distribuição de probabilidades que calculou. Parâmetros como temperatura, top-k e top-p controlam o quanto a escolha é aleatória: com temperatura zero o modelo tende a escolher sempre o token mais provável; com valores maiores, a resposta varia mais. Por isso a mesma pergunta pode gerar textos diferentes.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#9">LLM</a>, necessário</li>
+<li data-strength="weak"><a href="#25">Rede Neural Artificial</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#41">Subsídio de tokens</a></li>
+
+</ul>
+
+</article>
+<article id="27" data-node>
+<h2>Arquitetura de Software</h2>
+<p>Estrutura de alto nível de um sistema: os componentes, a responsabilidade de cada um, as fronteiras entre eles e como se comunicam. Define onde cada funcionalidade vive, e suas decisões são as mais difíceis de mudar depois. A norma ISO/IEC/IEEE 42010 descreve como documentá-la.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#28">Arquitetura de Segurança</a></li>
+<li><a href="#32">Harness agêntico</a></li>
+
+</ul>
+
+</article>
+<article id="28" data-node>
+<h2>Arquitetura de Segurança</h2>
+<p>Parte da arquitetura de um sistema ou organização que define onde ficam os controles de segurança e como eles se encaixam: fronteiras de confiança, segmentação de rede, autenticação e autorização, registro de eventos e proteção de dados. Aplica princípios como defesa em profundidade e menor privilégio, para que uma falha isolada não comprometa o resto. O NIST SP 800-160 e o modelo SABSA são referências públicas.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#14">Segurança da Informação</a>, necessário</li>
+<li data-strength="weak"><a href="#15">Segurança de Aplicações</a>, recomendado</li>
+<li data-strength="weak"><a href="#21">Superfície de Ataque</a>, recomendado</li>
+<li data-strength="weak"><a href="#22">Análise de Riscos</a>, recomendado</li>
+<li data-strength="strong"><a href="#27">Arquitetura de Software</a>, necessário</li>
+
+</ul>
+
+
+</article>
+<article id="29" data-node>
+<h2>Conjunto de Instruções</h2>
+<p>Lista das operações que um processador executa (somar, comparar, ler e gravar na memória, desviar o fluxo), com o formato binário de cada uma. Famílias diferentes de processadores têm conjuntos diferentes, como x86-64 (Intel e AMD) e ARM; por isso um programa compilado para uma não roda direto na outra.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#30">Linguagem Assembly</a></li>
+<li><a href="#42">Bootstrap</a></li>
+
+</ul>
+
+</article>
+<article id="30" data-node>
+<h2>Linguagem Assembly</h2>
+<p>Linguagem de programação de baixo nível em que cada instrução corresponde, quase uma a uma, a uma instrução de máquina do processador, escrita com nomes legíveis (como MOV e ADD) em vez de números. Um montador (assembler) a traduz para código de máquina. Cada conjunto de instruções tem o próprio assembly.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/w3p7flA8St4" target="_blank" rel="noopener">Segurança já era difícil, IA só piorou<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#29">Conjunto de Instruções</a>, necessário</li>
+
+</ul>
+
+
+</article>
+<article id="31" data-node>
+<h2>Agente de IA</h2>
+<p>Sistema que usa um modelo de linguagem para agir, e não só responder: lê arquivos, executa comandos e usa o resultado de cada passo para decidir o próximo. A inteligência vem do modelo; a capacidade de agir vem do programa que o cerca.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#9">LLM</a>, necessário</li>
+<li data-strength="weak"><a href="#16">Inteligência Artificial</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#32">Harness agêntico</a></li>
+<li><a href="#33">Vibe coding</a></li>
+
+</ul>
+
+</article>
+<article id="32" data-node>
+<h2>Harness agêntico</h2>
+<p>Programa que envolve um modelo de linguagem e o transforma em agente: monta o contexto, oferece ferramentas, pede permissão antes de agir e repete o ciclo até terminar. Claude Code, OpenCode e Codex são exemplos. O harness roda na sua máquina; o modelo, em geral, roda fora dela.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="weak"><a href="#27">Arquitetura de Software</a>, recomendado</li>
+<li data-strength="strong"><a href="#31">Agente de IA</a>, necessário</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#33">Vibe coding</a></li>
+<li><a href="#40">Agent Client Protocol (ACP)</a></li>
+
+</ul>
+
+</article>
+<article id="33" data-node>
+<h2>Vibe coding</h2>
+<p>Programar descrevendo em linguagem natural o que se quer a um modelo de linguagem, que gera o código, e guiar o resultado por tentativa e ajuste, sem escrever nem ler cada linha. Termo popularizado por Andrej Karpathy em 2025.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#9">LLM</a>, necessário</li>
+<li data-strength="weak"><a href="#31">Agente de IA</a>, recomendado</li>
+<li data-strength="weak"><a href="#32">Harness agêntico</a>, recomendado</li>
+
+</ul>
+
+
+</article>
+<article id="34" data-node>
+<h2>Data center</h2>
+<p>Instalação física que concentra servidores, redes e armazenamento sob gestão especializada. Esconde do cliente a gestão de máquinas, switches e firewalls, e é a base da computação em nuvem.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#35">Computação em nuvem</a></li>
+
+</ul>
+
+</article>
+<article id="35" data-node>
+<h2>Computação em nuvem</h2>
+<p>Uso de recursos de computação (máquinas, armazenamento, serviços) oferecidos por terceiros em data centers, pagos conforme o uso. Troca a gestão local pela facilidade, ao custo de menos controle sobre a infraestrutura.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#34">Data center</a>, necessário</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#36">Dependência de fornecedor</a></li>
+<li><a href="#37">Tecnofeudalismo</a></li>
+
+</ul>
+
+</article>
+<article id="36" data-node>
+<h2>Dependência de fornecedor</h2>
+<p>Situação em que trocar de fornecedor custa tanto (em dinheiro, em reescrita, em perda de dados) que na prática não se troca. Cresce quando o serviço é fechado, proprietário e cobrado em outra moeda, e quando cada camada entregue a um terceiro reduz o controle sobre ela.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="weak"><a href="#35">Computação em nuvem</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#37">Tecnofeudalismo</a></li>
+<li><a href="#38">Soberania tecnológica</a></li>
+<li><a href="#39">Modelo aberto (open weights)</a></li>
+<li><a href="#41">Subsídio de tokens</a></li>
+
+</ul>
+
+</article>
+<article id="37" data-node>
+<h2>Tecnofeudalismo</h2>
+<p>Tese de Yanis Varoufakis, em &#34;Technofeudalism: What Killed Capitalism&#34; (2023), a partir do &#34;techno-féodalisme&#34; de Cédric Durand: plataformas digitais e big techs funcionariam como senhores de terras digitais (&#34;capital de nuvem&#34;), e o lucro de mercado daria lugar à renda cobrada de quem precisa delas para vender, trabalhar ou usar o serviço. Aqui, serve de lente para a IA que sai do dispositivo e só roda no data center do fornecedor.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#35">Computação em nuvem</a>, necessário</li>
+<li data-strength="weak"><a href="#36">Dependência de fornecedor</a>, recomendado</li>
+
+</ul>
+
+<h3 data-leads-to>Apoia o estudo de</h3>
+<ul>
+<li><a href="#38">Soberania tecnológica</a></li>
+
+</ul>
+
+</article>
+<article id="38" data-node>
+<h2>Soberania tecnológica</h2>
+<p>Capacidade de um país, de uma organização ou de uma pessoa de decidir sobre a tecnologia de que depende: escolher, trocar, auditar e, quando possível, construir a sua. Não exige fazer tudo sozinho; exige não ficar sem alternativa.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#36">Dependência de fornecedor</a>, necessário</li>
+<li data-strength="weak"><a href="#37">Tecnofeudalismo</a>, recomendado</li>
+
+</ul>
+
+
+</article>
+<article id="39" data-node>
+<h2>Modelo aberto (open weights)</h2>
+<p>Modelo de linguagem cujos pesos são publicados e podem ser baixados, executados e adaptados fora do fornecedor original (open weights). Não implica código de treino nem dados abertos. Reduz a dependência de um único serviço, mas exige hardware e custo próprios, porque os modelos são grandes.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#9">LLM</a>, necessário</li>
+<li data-strength="weak"><a href="#36">Dependência de fornecedor</a>, recomendado</li>
+
+</ul>
+
+
+</article>
+<article id="40" data-node>
+<h2>Agent Client Protocol (ACP)</h2>
+<p>Protocolo aberto que padroniza a conversa entre um cliente (como um editor ou uma interface) e um agente de IA. Uma camada acima dos harnesses permite trocar a ferramenta de baixo sem trocar a de cima.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#32">Harness agêntico</a>, necessário</li>
+
+</ul>
+
+
+</article>
+<article id="41" data-node>
+<h2>Subsídio de tokens</h2>
+<p>Prática de cobrar pelo uso de modelos de linguagem menos do que custa servi-los, para ganhar mercado. O preço de assinatura de hoje pode não refletir o custo de amanhã, e quem se acostumou fica exposto quando o preço subir.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="strong"><a href="#9">LLM</a>, necessário</li>
+<li data-strength="weak"><a href="#26">Amostragem de Tokens</a>, recomendado</li>
+<li data-strength="weak"><a href="#36">Dependência de fornecedor</a>, recomendado</li>
+
+</ul>
+
+
+</article>
+<article id="42" data-node>
+<h2>Bootstrap</h2>
+<p>Processo que parte de algo mínimo e usa o que já construiu para chegar ao resto, sem ajuda de fora. Vem da expressão inglesa &#34;pull oneself up by one&#39;s bootstraps&#34; (levantar-se puxando as próprias alças das botas), um feito impossível que virou imagem de começar do nada. Na computação, o bootstrap é o pequeno programa inicial que carrega o sistema, e &#34;boot&#34; (ligar o computador) é a forma curta dessa palavra. Também descreve um compilador escrito na própria linguagem que compila, e qualquer ferramenta que ajuda a construir a que a substitui.</p>
+<p data-ai-label="reviewed">Texto gerado por IA e avaliado por Rafael Correia.</p>
+<h3>Referências</h3>
+<h4>Vídeos próprios</h4>
+<ul data-ref-type="video">
+<li><a href="https://youtu.be/10lWVoKnTW0" target="_blank" rel="noopener">Claude Code é só um programa<span data-sr-only>, abre em nova aba</span></a></li>
+
+</ul>
+
+<h3>Pré-requisitos diretos</h3>
+<ul data-prerequisites>
+<li data-strength="weak"><a href="#29">Conjunto de Instruções</a>, recomendado</li>
+
+</ul>
+
+
+</article>
+
+</div>
+</div>
+<div data-graph-help>
+<ul data-legend aria-label="Legenda do mapa">
+<li><svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true" focusable="false"><path data-edge="strong" d="M2 6 L38 6"/><path data-arrow="strong" d="M36 1 L46 6 L36 11 Z"/></svg>Seta contínua, dependência forte: sem o assunto anterior, o aprendizado fica comprometido.</li>
+<li><svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true" focusable="false"><path data-edge="weak" d="M2 6 L38 6"/><path data-arrow="weak" d="M36 1 L46 6 L36 11 Z"/></svg>Seta tracejada, dependência fraca: o assunto anterior ajuda, mas não é obrigatório.</li>
+<li><svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true" focusable="false"><path data-legend-block="side" d="M4 11 L9 14 L9 20 L4 17 Z M9 14 L14 11 L14 17 L9 20 Z"/><path data-legend-block="top" d="M4 11 L9 8 L14 11 L9 14 Z"/><path data-legend-block="side" d="M24 8 L32 12.5 L32 22 L24 17.5 Z M32 12.5 L40 8 L40 17.5 L32 22 Z"/><path data-legend-block="top" d="M24 8 L32 3.5 L40 8 L32 12.5 Z"/></svg>Tamanho do bloco: quantos assuntos se apoiam nele, de quantos ele depende e quantas referências tem. Um bloco pequeno não é um assunto menor, só tem menos ligações no mapa por enquanto.</li>
+</ul>
+</div>
+<p data-graph-data>Os dados do mapa estão em <a href="/pt-br/grafo/grafo.json">grafo.json</a>, sob a licença <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>: pode usar e adaptar, citando a fonte.</p>
+</article>
+
+</main>
+<footer class="site-footer">
+<div>
+<p>Logo e identidade visual por <a href="https://www.instagram.com/teeuscorreia/" target="_blank" rel="noopener">Mateus Correia<span data-sr-only>, abre em nova aba</span></a></p>
+<p>Layout, design e desenvolvimento do site gerados por IA com supervisão de Rafael Correia</p>
+<p>Artigos escritos por humanos. Verbetes do grafo gerados por IA, com a avaliação indicada em cada um</p>
+</div>
+</footer>
+<script src="/scripts/router.js" defer></script>
+<script type="module" src="/scripts/graph.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curso de computador · Autonomia Tecnológica</title>
+  <meta name="description" content="Curso aberto e em 3D para começar do zero: o computador, a montagem, o sistema operacional, a internet e a lógica.">
+  <link rel="canonical" href="https://autonomiatecnologica.com.br/pt-br/curso/">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {"imports": {"three": "./vendor/three/three.module.js"}}
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="tags"></div>
+
+  <header>
+    <button id="menu" data-i18n="ui.guide" hidden></button>
+    <img src="favicon.svg" alt="Autonomia Tecnológica" width="32" height="32">
+    <strong id="where"></strong>
+    <button id="names" data-i18n="ui.names" aria-pressed="true"></button>
+    <button id="reset" data-i18n="ui.reset"></button>
+  </header>
+
+  <nav id="guide" hidden></nav>
+
+  <aside id="card">
+    <p id="step"></p>
+    <h1 id="card-title"></h1>
+    <p id="card-text"></p>
+    <div class="row" id="actions"></div>
+  </aside>
+
+  <button id="footer" hidden></button>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
